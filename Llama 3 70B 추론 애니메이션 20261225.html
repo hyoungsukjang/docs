@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Llama 3 70B 추론 애니메이션</title>
+<meta name="claude:search" content="Llama 3 70B 추론을 네 개의 탭으로 보여주는 인터랙티브 애니메이션. Self-attention, softmax, FFN과 KV cache 동작, SSD와 HBM의 read/write 흐름, write가 연속일 때 read가 접근하는 주소, HBM과 SSD 접근 상세 및 용량 계산기를 담았다. 재생, 단계 이동, 키보드 조작을 제공한다. 파란 read와 주황 write로 구성. LLM inference KV cache and memory traffic visualizer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#14171f,#eef0f4);--mut:light-dark(#555c69,#a7aebb);--line:light-dark(#cfd4dc,#3a404c);--soft:light-dark(#f0f2f5,#1c2028);
+--rd:light-dark(#0a5cff,#6ea5ff);--wr:light-dark(#d94800,#ff8a47);--wt:light-dark(#007a55,#45c795);--swt:#45c795;--slab:light-dark(#14171f,#1d212b);--srd:#5c9aff;--swr:#ff7d33;--smut:#b4bbc8;--st:light-dark(#a3abb8,#667080);--em:light-dark(#e9ecf0,#1e222b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+#tabs{position:sticky;top:0;z-index:5;background:var(--soft);border-bottom:2px solid var(--ink);display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:4px;padding:8px max(4vw,16px,calc(50vw - 620px)) 0}
+#tabs a{display:grid;place-content:center;text-align:center;min-height:48px;padding:5px 10px;border-radius:7px 7px 0 0;color:var(--mut);font-size:15px;line-height:1.3;font-weight:600;text-decoration:none}
+#tabs a:hover{color:var(--ink)}#tabs a[aria-current]{background:var(--ink);color:var(--bg)}#tabs a:focus-visible{outline:3px solid var(--rd);outline-offset:-3px}
+@media(max-width:620px){#tabs{position:static;grid-template-columns:1fr 1fr}#tabs a{border-radius:7px;font-size:14px}#tabs{padding-bottom:8px}}
+</style>
+</head>
+<body>
+<nav id="tabs" aria-label="보기 선택"><a href="#block" aria-current="page">Block 동작<br>(Softmax, FFN)</a><a href="#flow">Read/Write 흐름</a><a href="#address">Write가 연속이면, read 주소는 어떻게 될까요?</a><a href="#detail">HBM·SSD 상세와 계산기</a></nav>
+<!-- Each panel is a shadow root, so the two animations keep separate ids and styles. The panel's data-v says which tab it shows. -->
+<div id="panel-kv" data-v="block"><template shadowrootmode="open">
+<style>
+:host{display:block;font-size:16px;line-height:1.55}:host([hidden]){display:none}
+
+*{box-sizing:border-box;min-width:0}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.2;margin:0 0 8px;letter-spacing:-.015em}
+p{margin:0;max-width:44em}b.r{color:var(--rd)}b.w{color:var(--wr)}
+button,select{font:inherit;min-height:44px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--rd);cursor:pointer}
+:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:host([data-v=block]) .v4,:host([data-v=detail]) .v1{display:none}
+</style>
+<style>
+#ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0 14px}
+#ctl label{font-size:14px;color:var(--mut);display:grid;gap:2px}#ctl .rng{flex:1 1 180px;max-width:300px}
+#ctl button:disabled{opacity:.4;cursor:default}
+#play{background:var(--ink);color:var(--bg);font-weight:600;min-width:104px}
+#tape{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;min-height:68px;align-content:start}
+#tape span{padding:2px 8px;border-radius:4px;background:var(--soft);font-size:15px;height:29px}
+#tape .g{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}#tape .now{background:var(--ink);color:var(--bg);box-shadow:none}
+#cap .io{display:block;font-weight:600}
+#cap{min-height:104px;border-top:3px solid var(--ink);padding-top:10px;max-width:none}
+#cap strong{display:block;font-size:20px;line-height:1.3}
+#tower{display:grid;grid-template-columns:repeat(80,minmax(0,1fr));gap:1px;height:38px;margin:4px 0 2px}
+#tower i{background:var(--line);transition:background .15s}
+#tower i.d{background:linear-gradient(var(--wr) 6px,var(--rd) 6px)}#tower i.p{background:var(--wr)}#tower i.c{background:var(--ink)}
+.tl{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+#stage{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;margin-top:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+#comp{padding:14px;display:grid;gap:9px;align-content:space-between}
+.n{border:1.5px solid var(--line);border-radius:6px;padding:7px 10px;transition:border-color .2s,background .2s;font-size:14px;line-height:1.4}
+.n>b{font-size:15px}.n.on{border-color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1px var(--ink)}
+.n small,.at small{font-size:13px;color:var(--mut)}
+.at{border:1.5px dashed var(--mut);border-radius:8px;padding:9px;display:grid;gap:8px}
+.hs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:6px}
+.hs button{padding:4px 3px;min-height:58px;border:1.5px solid transparent;background:none;border-radius:4px;display:grid;gap:3px}
+.hs button.s{border-color:var(--ink)}
+.q{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px}.q i{height:8px;background:var(--line)}.on .q i{background:var(--ink)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:2px;font-size:13px;line-height:20px;text-align:center}
+.kv i{font-style:normal;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.kv.hot i{background:var(--wr);color:var(--bg);box-shadow:none}
+.bars{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;height:76px;margin-top:4px;align-items:end}
+.bars i{background:var(--ink);transition:height .35s;height:0}
+#sc{align-items:center}#sc i{background:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ff{display:grid;gap:3px;margin-top:5px;justify-items:center}.ff i{height:7px;background:var(--line);transition:background .3s}.on .ff i{background:var(--ink)}
+#mem{background:var(--slab);color:#fff;padding:14px;display:flex;flex-direction:column;gap:10px}
+#mem h3{margin:0;font-size:18px;line-height:1.3}#mem small{color:var(--smut);font-size:13px}
+#grid{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:22px repeat(16,minmax(0,1fr));gap:2px;padding:2px;border-radius:3px}
+.row.s{box-shadow:0 0 0 1.5px #fff}.row em{font-style:normal;font-size:13px;line-height:26px;color:var(--smut)}
+.row .c{display:grid;gap:1px;height:26px}.c i{background:#2b303b;transition:background .18s}
+.c.st i{background:#69717f}.c.wr i{background:var(--swr)}.c.rd i{background:var(--srd)}
+.m{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+.m b{font-size:27px;line-height:1.15;text-align:right;font-variant-numeric:tabular-nums}
+.m div{grid-column:1/-1;height:14px;background:#2b303b;margin-top:4px}.m div i{display:block;height:100%;min-width:0}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #454c5a;padding-top:10px;font-size:13px;color:var(--smut)}
+.tot b{display:block;color:#fff;font-size:17px;font-variant-numeric:tabular-nums}
+.ws{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:4px}.ws span{background:#2b303b;border-radius:4px;padding:5px 8px;font-size:13px;line-height:1.35;color:var(--smut);transition:background .2s}.ws b{display:block;color:#fff}.ws .on{background:var(--swt);color:#14171f}.ws .on b{color:#14171f}
+.m.s b{font-size:20px}
+#fly{position:absolute;inset:0;pointer-events:none}#fly i{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px;border-radius:2px;opacity:0}
+.note{font-size:14px;color:var(--mut);margin-top:10px;max-width:none}
+@media(max-width:620px){#stage{grid-template-columns:minmax(0,1fr)}#ctl label{flex:1 1 40%}#cap{min-height:176px}}
+</style>
+<section class="band"><div class="in">
+<div class="v1"><h1>Llama 3 70B의 KV cache 동작</h1>
+<p>토큰을 하나 만들 때마다 K와 V를 <b class="w">320 KiB 쓰고(write)</b>, 그때까지 쌓인 KV cache <b class="r">전체를 읽습니다(read)</b>. 문맥이 길수록 read만 계속 커집니다.</p></div>
+<div class="v4"><h1>HBM과 SSD 접근 상세</h1><p>Layer별 HBM 위치와 접근 기록, 단계별 read/write 양, SSD 시나리오, 용량 계산기를 모았습니다. 위쪽 항목은 Block 동작 탭과 같은 단계를 함께 보여줍니다.</p></div>
+<div id="ctl">
+<button id="prev10" aria-keyshortcuts="PageUp">« 10단계 이전</button><button id="prev" aria-keyshortcuts="ArrowLeft">‹ 이전 단계</button><button id="play">일시정지</button><button id="next" aria-keyshortcuts="ArrowRight">다음 단계 ›</button><button id="next10" aria-keyshortcuts="PageDown">10단계 다음 »</button><button id="again">처음부터</button>
+<label>속도<select id="spd"><option value=".5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select></label>
+<label>프롬프트 길이<select id="plen"><option value="6">6 토큰</option><option value="1200">1,200 토큰</option><option value="7800">7,800 토큰</option></select></label>
+<label class="rng"><span>자세히 볼 layer: <span id="dl">1</span></span><input type="range" id="lay" min="1" max="80" value="1"></label>
+</div>
+<p class="note" style="margin:0 0 12px">키보드: ← 이전 단계, → 다음 단계, Page Up 10단계 이전, Page Down 10단계 다음</p>
+<div id="tape" aria-label="토큰 열"></div>
+<p id="cap"></p>
+<div class="v1"><div id="tower" aria-hidden="true"></div>
+<div class="tl"><span>layer 1</span><span id="lnow"></span><span>layer 80</span></div>
+<div id="stage">
+ <div id="comp">
+  <div class="n" data-n="in"><b>입력 x → RMSNorm</b><br><small>토큰당 8,192차원</small></div>
+  <div class="at"><b>Self-attention (GQA)</b>
+   <div class="n" data-n="qkv"><b>Q, K, V 생성</b> <small>Q head 64개, KV head 8개. Q 8개가 K·V 한 쌍을 공유</small><div class="hs" id="hs"></div></div>
+   <div class="two">
+   <div class="n" data-n="score"><b>QKᵀ / √128</b><div class="bars" id="sc"></div></div>
+   <div class="n" data-n="soft"><b>Softmax</b> <small id="smx"></small><div class="bars" id="sm"></div></div></div>
+   <div class="n" data-n="sum"><b>Σ softmax × V → concat → W<sub>O</sub></b><br><small>64 head × 128차원 = 8,192차원, 이후 입력 x를 더함 (residual)</small></div>
+  </div>
+  <div class="n" data-n="ffn"><b>RMSNorm → FFN (SwiGLU)</b> <small>8,192 → 28,672 → 8,192, 이후 residual. KV cache는 쓰지 않음</small><div class="ff"><i style="width:28.6%"></i><i style="width:100%"></i><i style="width:28.6%"></i></div></div>
+ </div>
+ <div id="mem">
+  <h3>HBM의 모델 가중치, layer <span id="ml2">1</span></h3>
+  <small style="margin-top:-8px">Layer마다 값이 다르고, 토큰마다 처음부터 다시 읽습니다.</small>
+  <div class="ws" id="ws"><span data-w="qkv"><b>W<sub>Q</sub> W<sub>K</sub> W<sub>V</sub></b>160 MiB</span><span data-w="sum"><b>W<sub>O</sub></b>128 MiB</span><span data-w="ffn"><b>FFN 행렬 3개</b>1.31 GiB</span></div>
+  <div><h3>HBM의 KV cache, layer <span id="ml">1</span></h3><small>세로: KV head 1–8, 가로: 토큰 위치. 칸마다 위가 K, 아래가 V. <span id="scale"></span></small></div>
+  <div id="grid"></div>
+  <div class="m s"><span>이번 step 가중치 read</span><b id="wt" style="color:var(--swt)"></b></div>
+  <div class="m"><span>이번 step KV write</span><b id="w" style="color:var(--swr)"></b><div><i id="wb" style="background:var(--swr)"></i></div></div>
+  <div class="m"><span>이번 step KV read</span><b id="r" style="color:var(--srd)"></b><div><i id="rb" style="background:var(--srd)"></i></div></div>
+  <div class="tot"><span>누적 KV write<b id="tw"></b></span><span>누적 KV read<b id="tr"></b></span><span>KV read ÷ write<b id="ra"></b></span></div>
+ </div>
+ <div id="fly" aria-hidden="true"></div>
+</div>
+<p class="note">Q head 묶음을 누르면 해당 KV head의 score와 softmax를 볼 수 있습니다. 문장, 토큰 분할, attention 값은 예시이고 바이트 수는 실제 모델 구조로 계산한 값입니다(FP16, batch 1).</p>
+</div></div></section>
+
+<style>
+#io .hd{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;margin:14px 0 6px}
+#io .hd label,.sl label{font-size:14px;color:var(--mut)}#io select{display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 28px}.key span{font-size:14px;color:var(--mut)}.key b{display:block;font-size:26px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.ln{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin-top:4px}
+.ln div{position:relative;height:28px;background:var(--soft);overflow:hidden}.ln i{position:absolute;top:0;bottom:0;min-width:3px;opacity:.32;transition:opacity .15s}.ln i.on{opacity:1}
+.ax{display:flex;justify-content:space-between;margin-left:calc(6.4em + 8px);font-size:14px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:start;font-size:14px;font-weight:500;color:var(--mut);padding:6px 10px;border-bottom:2px solid var(--ink)}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle;line-height:1.4}
+tr.on td{background:var(--soft)}tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ink)}tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
+td button{min-height:30px;border:0;background:none;padding:0;text-align:start;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.cr{color:var(--rd);font-weight:600}.cw{color:var(--wr);font-weight:600}.ct{color:var(--wt);font-weight:600}.z{color:var(--mut)}
+@media(max-width:900px){table{font-size:14px}th{font-size:13px}th,td{padding:6px 5px}}
+@media(max-width:600px){.stack td:has(.z){display:none!important}.stack tr.sum td{border:0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);border:0;padding:3px 8px}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:400}.stack td:empty{display:none}td button{min-height:40px}}
+</style>
+<style>
+.mp{display:grid;grid-template-columns:repeat(80,minmax(0,1fr));gap:1px;height:46px}
+.mp i{background:var(--soft);position:relative;overflow:hidden}.mp i::after{content:"";position:absolute;inset:auto 0 0;height:var(--h,100%);background:var(--line)}
+#mw i.d::after{background:color-mix(in srgb,var(--wt) 38%,var(--bg))}#mw i.c::after{background:var(--wt)}
+#mk i.d::after{background:color-mix(in srgb,var(--rd) 38%,var(--bg))}#mk i.r::after{background:var(--rd)}#mk i.w::after{background:var(--wr)}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin:14px 0 4px}.mh>span{font-size:14px;color:var(--mut)}
+.log{margin-top:8px;font-size:14px}.log td{padding:5px 8px;height:32px;white-space:nowrap}.log th{white-space:nowrap;padding:5px 8px}.log tr.on td:first-child{box-shadow:none}
+.tag{display:inline-block;width:52px;text-align:center;border-radius:4px;font-size:13px;line-height:21px;font-weight:600;color:var(--bg)}
+@media(max-width:600px){.log{font-size:13px}.log td,.log th{padding:5px 3px}.log :is(td,th):is(:nth-child(1),:nth-child(5)){display:none}}
+</style>
+<section class="band v4" id="io" style="padding-top:0"><div class="in">
+<h2>Layer마다 HBM의 다른 위치를 읽고 씁니다</h2>
+<p>현재: <strong id="mnow"></strong></p>
+<div class="mh"><strong class="ct">가중치 영역: read만</strong><span>칸 하나 = layer 하나의 가중치 1.59 GiB. <span id="mcnt"></span></span></div><div class="mp" id="mw"></div>
+<div class="mh"><strong><span class="cr" style="font-size:inherit">KV cache 영역: read</span>와 <span class="cw" style="font-size:inherit">write</span></strong><span>칸 하나 = layer 하나의 32 MiB (8,192 토큰분). 채워진 높이 = <span id="mfill"></span></span></div><div class="mp" id="mk"></div>
+<div class="tl"><span>layer 1</span><span>layer 80</span></div>
+<div class="mh" style="margin-top:20px"><strong>접근 기록 (최근 순)</strong><span id="lcnt"></span></div>
+<table class="log"><thead><tr><th>순번</th><th>종류</th><th>데이터</th><th>양</th><th>HBM 위치</th><th>시작 시각</th></tr></thead><tbody id="log"></tbody></table>
+<p class="note" style="margin-bottom:36px">HBM 위치는 가중치와 KV를 layer 순서대로 이어 배치했다고 가정한 예시입니다. 시작 시각은 아래에서 고른 HBM 대역폭으로 계산한 하한입니다. 여기서는 K와 V를 연달아 읽지만, V는 softmax 뒤에 읽는 구현도 있습니다.</p>
+<h2>단계별로 HBM에서 오가는 데이터</h2>
+<p>현재 토큰을 기준으로 계산합니다. 단계 이름을 누르면 Block 동작 탭에서 그 장면이 열립니다. 토큰을 생성하는 동안 <strong>SSD 접근은 없습니다</strong>.</p>
+<div class="hd"><div class="key"><span>이번 토큰 step의 HBM read<b id="q1"></b></span><span>이번 토큰 step의 HBM write<b id="q2"></b></span><span>전송에 걸리는 최소 시간<b id="q3"></b></span></div>
+<label>HBM 총 대역폭<select id="hb"><option value="4">4 TB/s</option><option value="8" selected>8 TB/s</option><option value="16">16 TB/s</option><option value="32">32 TB/s</option></select></label></div>
+<strong>Layer 하나의 HBM 접근 시간축</strong>
+<div id="lanes"></div><div class="ax"><span>0</span><span id="axe"></span></div>
+<table class="stack"><thead><tr><th>단계</th><th>데이터</th><th>HBM read</th><th>HBM write</th><th>80 layer 합계</th><th>접근 특성</th></tr></thead><tbody id="iot"></tbody></table>
+<p class="note">시간은 전송량 ÷ 대역폭으로 구한 하한이며, 접근이 겹치지 않는다고 가정했습니다. Prefill은 보통 연산이 병목이라 실제로는 더 오래 걸립니다. QKᵀ와 softmax의 중간값은 온칩 SRAM에 있다고 보았습니다. 얇은 막대는 보이도록 최소 폭으로 그렸습니다.</p>
+</div></section>
+
+<style>
+#ssd{background:var(--soft)}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 24px;margin:16px 0}
+.sl label b{float:right;color:var(--ink)}.sl select{display:block;width:100%}
+#ssd .key{gap:14px 40px;margin-top:6px}#ssd .key b{font-size:clamp(25px,3.2vw,36px)}
+</style>
+<section class="band v4" id="ssd"><div class="in">
+<h2>SSD는 토큰 생성 앞뒤에서 쓰입니다</h2>
+<p>세션 하나를 모델 적재부터 다음 대화까지 시간 순서로 따라갑니다. 대화가 끝난 뒤 KV cache를 SSD에 저장했다가 되살리는 구성을 가정했습니다. 저장하지 않는 시스템이라면 4, 5단계가 없고, 다음 대화에서 프롬프트 전체를 다시 prefill합니다.</p>
+<div class="sl">
+<label>프롬프트 <b id="oa1"></b><input type="range" id="a1" min="512" max="6144" step="512" value="4096"></label>
+<label>생성 토큰 <b id="oa2"></b><input type="range" id="a2" min="128" max="1024" step="128" value="512"></label>
+<label>하루 KV 저장 횟수 <b id="oa3"></b><input type="range" id="a3" min="10000" max="500000" step="10000" value="100000"></label>
+<label>SSD read 성능<select id="a4"><option value="7">7 GB/s</option><option value="14" selected>14 GB/s</option><option value="28">28 GB/s</option><option value="56">56 GB/s</option></select></label>
+<label>SSD write 성능<select id="a5"><option value="5">5 GB/s</option><option value="10" selected>10 GB/s</option><option value="20">20 GB/s</option><option value="40">40 GB/s</option></select></label>
+</div>
+<div class="key"><span>세션당 SSD에 저장할 KV<b id="z1" style="color:var(--wr)"></b></span><span>SSD에서 되살리는 시간<b id="z2" style="color:var(--rd)"></b></span><span>하루 SSD write<b id="z3" style="color:var(--wr)"></b></span></div>
+<table class="stack"><thead><tr><th>시점</th><th>데이터</th><th>HBM read</th><th>HBM write</th><th>SSD read</th><th>SSD write</th><th>최소 시간</th></tr></thead><tbody id="sst"></tbody></table>
+<p class="note">Batch 1, FP16 기준입니다. 최소 시간은 가장 느린 장치의 전송 시간이며, HBM 대역폭은 위에서 고른 값을 씁니다. Prefill은 연산 시간이 빠져 있어 실제로는 훨씬 오래 걸립니다. SSD 성능은 예시 값이고 파일시스템, 네트워크, 압축, 중복 제거는 반영하지 않았습니다.</p>
+</div></section>
+
+<style>
+#calc{background:var(--slab);color:#fff;--mut:var(--smut);--rd:var(--srd);--wr:var(--swr);--line:#454c5a}
+#calc select{background:#2b303b;color:#fff;border-color:#69717f;width:100%}
+.f{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:18px 0 26px}
+.f span{flex:1 1 96px;background:#2b303b;padding:9px 12px;border-radius:5px;font-size:14px;color:var(--smut)}
+.f b{display:block;font-size:24px;color:#fff;line-height:1.2}.f .e{flex-grow:1.6;background:var(--swr)}.f .e,.f .e b{color:#14171f}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(20px,4vw,56px)}
+.cg label{display:block;margin-bottom:12px;font-size:15px}.cg label b{float:right;font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-bottom:22px}
+.big span{font-size:14px;color:var(--smut)}.big b{display:block;font-size:clamp(25px,3.4vw,38px);line-height:1.15;color:#fff;font-variant-numeric:tabular-nums}
+.b{display:grid;grid-template-columns:8.4em minmax(0,1fr) 6em;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.b div{height:20px;background:#2b303b}.b i{display:block;height:100%;transition:width .25s}.b b{text-align:right;font-variant-numeric:tabular-nums}
+#say{margin-top:14px}
+@media(max-width:620px){.cg{grid-template-columns:minmax(0,1fr)}.b{grid-template-columns:7em minmax(0,1fr) 5.4em}}
+</style>
+<section class="band v4" id="calc"><div class="in">
+<h2>토큰 하나가 차지하는 KV는 320 KiB</h2>
+<div class="f"><span>K와 V<b>2</b></span><span>layer<b>× 80</b></span><span>KV head<b>× 8</b></span><span>head 차원<b>× 128</b></span><span>FP16 byte<b>× 2</b></span><span class="e">토큰당<b>= 320 KiB</b></span></div>
+<div class="cg"><div>
+<label>시퀀스당 context <b id="oc"></b><input type="range" id="ic" min="7" max="17" step="1" value="13"></label>
+<label>Batch (동시 시퀀스) <b id="ob"></b><input type="range" id="ib" min="1" max="128" value="32"></label>
+<label>시퀀스당 생성 속도 <b id="os"></b><input type="range" id="is" min="5" max="100" step="5" value="20"></label>
+<label>KV 정밀도<select id="ip"><option value="2">FP16 / BF16</option><option value="1">INT8</option><option value=".5">INT4</option></select></label>
+<p class="note" id="cn"></p></div>
+<div><div class="big"><span>KV cache 용량<b id="k1"></b></span><span>KV read 대역폭<b id="k2" style="color:var(--srd)"></b></span><span>Step당 KV write<b id="k3" style="color:var(--swr)"></b></span><span>KV write 대역폭<b id="k4" style="color:var(--swr)"></b></span></div>
+<strong>Decode 1 step에 메모리에서 오가는 양</strong><div id="cb"></div><p id="say"></p></div></div>
+</div></section>
+
+<style>
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px 40px;margin-top:18px}
+.g3 h3{font-size:19px;margin:0 0 4px;line-height:1.35}.g3 .b{grid-template-columns:5.6em minmax(0,1fr) 5em}.g3 .b div{background:var(--soft)}
+</style>
+<section class="band v1" style="padding-top:0"><div class="in"><h2>숫자를 읽을 때 알아둘 점</h2><div class="g3">
+<div><h3>GQA가 KV를 8분의 1로 줄였습니다</h3><p>KV head가 Q head처럼 64개였다면(MHA) 토큰당 2.5 MiB가 필요합니다.</p>
+<div class="b"><span>MHA 가정</span><div><i style="width:100%;background:var(--mut)"></i></div><b>2.5 MiB</b></div><div class="b"><span>GQA 실제</span><div><i style="width:12.5%;background:var(--rd)"></i></div><b>320 KiB</b></div></div>
+<div><h3>Prefill은 write, decode는 read 중심입니다</h3><p>Prefill은 프롬프트 전체의 K·V를 한 번에 쓰고, 방금 계산한 값을 바로 attention에 사용합니다. 그래서 cache read를 0으로 셌습니다. Prompt를 나눠 처리하는 chunked prefill이면 앞 chunk를 읽는 양이 추가됩니다.</p></div>
+<div><h3>논리적 접근량 기준입니다</h3><p>온칩 SRAM 재사용, 페이지 단위 할당 낭비, prefix 공유, 중간 activation은 제외했습니다. 실제 하드웨어의 트래픽은 런타임과 커널 구현에 따라 달라집니다.</p></div>
+</div></div></section>
+
+</template></div>
+<div id="panel-rw" data-v="flow" hidden><template shadowrootmode="open">
+<style>
+:host{display:block;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}:host([hidden]){display:none}
+
+*{box-sizing:border-box;min-width:0}
+main{padding:clamp(24px,3.5vw,52px) max(4vw,16px,calc(50vw - 620px))}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}p{margin:0}
+button,select{font:inherit;min-height:44px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 13px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+.note{font-size:14px;color:var(--mut)}.R{color:var(--rd)}.W{color:var(--wr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:host([data-v=flow]) .v3,:host([data-v=address]) .v2{display:none}
+</style><main>
+<style>
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:16px 0 6px}#ctl label{font-size:14px;color:var(--mut)}#ctl select{display:block}
+#play{background:var(--ink);color:var(--bg);font-weight:600;min-width:100px}
+#now{border-top:3px solid var(--ink);margin-top:14px;padding:10px 0 12px;min-height:112px}
+#now small{font-size:15px;color:var(--mut)}#now h2{margin:0;font-size:clamp(21px,2.6vw,27px);line-height:1.25}
+#op{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:19px;font-weight:700;margin-top:3px}
+#st{position:relative;display:grid;grid-template-columns:1fr 13% 1.25fr 13% 1fr;align-items:stretch}
+.dv{background:var(--slab);color:#fff;border-radius:8px;padding:14px;min-height:270px;display:flex;flex-direction:column;gap:8px;--mut:#b4bbc8}
+.dv h3{margin:0;font-size:20px;line-height:1.2}.dv>span{font-size:14px;color:var(--mut)}
+.bx{position:relative;background:#2b303b;border-radius:5px;flex:1;min-height:62px;padding:8px 10px;font-size:14px;overflow:hidden;color:#fff;box-shadow:inset 0 0 0 0 #fff;transition:box-shadow .2s}
+.bx i{position:absolute;inset:auto 0 0;height:0;background:#59606e;transition:height .5s}.bx span{position:relative;display:block;color:#dfe3ea;font-size:13px}.bx b{position:relative;font-size:15px}
+.bx.r{box-shadow:inset 0 0 0 3px #5c9aff}.bx.w{box-shadow:inset 0 0 0 3px #ff7d33}
+.pp{display:grid;place-content:center;text-align:center;font-weight:700;font-size:14px;line-height:1.3;border-block:2px solid var(--line);margin-block:62px;background:var(--soft)}
+.pp u{display:inline-block;text-decoration:none}
+#fly{position:absolute;inset:0;pointer-events:none;overflow:hidden}#fly i{position:absolute;left:0;top:0;width:9px;height:9px;margin:-5px;border-radius:2px;opacity:0;box-shadow:0 0 0 1.5px #fff}
+.ct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 20px;margin:16px 0 22px}.ct span{font-size:14px;color:var(--mut)}.ct b{display:block;font-size:clamp(20px,2.7vw,30px);line-height:1.2}
+@media(max-width:620px){#st{grid-template-columns:minmax(0,1fr)}.dv{min-height:0}.dv .bx{min-height:56px}.pp u{transform:rotate(90deg)}.pp{margin:0 28%;min-height:62px;border-block:0;border-inline:2px solid var(--line)}.ct{grid-template-columns:1fr 1fr}#now{min-height:140px}}
+</style>
+<div class="v2"><h1>Llama 3 70B의 read와 write</h1>
+<p>모델 적재부터 KV cache 저장과 복원까지, SSD와 HBM에서 일어나는 <b class="R">read</b>와 <b class="W">write</b>만 순서대로 보여줍니다.</p></div>
+<div class="v3 ld"><h1>Write가 연속이면, read 주소는 어떻게 될까요?</h1>
+<p>모든 write가 시간 순서대로 다음 주소에 이어진다고 가정했습니다. 가중치는 읽는 순서대로 저장되어 read도 연속입니다. KV cache는 <strong>토큰마다 layer 1–80 순으로 쌓이지만, 읽을 때는 한 layer의 모든 토큰을 모아야 해서</strong> 주소가 띄엄띄엄해집니다.</p></div>
+<div id="ctl"><button id="p10" aria-keyshortcuts="PageUp">« 10단계 이전</button><button id="p1" aria-keyshortcuts="ArrowLeft">‹ 이전</button><button id="play">일시정지</button><button id="n1" aria-keyshortcuts="ArrowRight">다음 ›</button><button id="n10" aria-keyshortcuts="PageDown">10단계 다음 »</button><button id="again">처음부터</button>
+<label>속도<select id="spd"><option value=".5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option></select></label>
+<label>프롬프트<select id="pl"><option value="1000">1,000 토큰</option><option value="4000" selected>4,000 토큰</option><option value="7000">7,000 토큰</option></select></label></div>
+<p class="note">키보드: ← → 한 단계, Page Up / Page Down 10단계</p>
+<div id="now"><small id="g"></small><h2 id="nm"></h2><div id="op"></div></div>
+<div class="v2"><div id="st">
+ <div class="dv"><h3>SSD</h3><div class="bx" id="sw"><i></i><b>모델 가중치</b><span>131 GiB</span></div><div class="bx" id="sk"><i></i><b>저장된 KV</b><span id="skt"></span></div></div>
+ <div class="pp" id="q1"></div>
+ <div class="dv"><h3>HBM</h3><div class="bx" id="hw"><i></i><b>모델 가중치</b><span id="hwt"></span></div><div class="bx" id="hk"><i></i><b>KV cache</b><span id="hkt"></span></div></div>
+ <div class="pp" id="q2"></div>
+ <div class="dv"><h3>연산 칩</h3><div class="bx" id="cp"><b id="cpt"></b><span id="cps"></span></div></div>
+ <div id="fly" aria-hidden="true"></div>
+</div>
+<div class="ct"><span>누적 HBM read<b class="R" id="t0"></b></span><span>누적 HBM write<b class="W" id="t1"></b></span><span>누적 SSD read<b class="R" id="t2"></b></span><span>누적 SSD write<b class="W" id="t3"></b></span></div>
+
+</div>
+<style>
+#ad{margin:6px 0 34px}.ld p{max-width:52em}#ad canvas{display:block;width:100%;height:336px;margin-top:6px}#tr{display:block;width:100%;height:400px;margin-top:6px}
+#tr text{font-size:13px;fill:var(--mut)}#tr .t{fill:var(--ink);font-weight:600}
+h3{font-size:18px;margin:22px 0 0;line-height:1.35}#ad>p{max-width:52em}
+.at{font-size:14px}.at td:nth-child(2){white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:13px}.at td{height:36px}
+#an{display:flex;flex-wrap:wrap;gap:4px 32px;margin-top:12px}#an span{font-size:14px;color:var(--mut)}#an b{display:block;font-size:26px;line-height:1.2;color:var(--ink)}
+@media(max-width:620px){#ad .at td:nth-child(2),#ad .at th:nth-child(2){display:table-cell}#ad .at td:nth-child(4),#ad .at th:nth-child(4){display:none}.at td:nth-child(2){white-space:normal;word-break:break-all}}
+</style>
+<section id="ad" class="v3"><div id="an"><span>이 layer의 KV read가 나뉜 조각<b id="a1"></b></span><span>생성 토큰 조각의 크기<b>4 KiB</b></span><span>조각 사이의 주소 간격<b>320 KiB</b></span></div>
+<h3>KV 주소 지도: <span class="W">write는 가로로</span>, <span class="R">read는 세로로</span></h3>
+<p class="note">주소는 왼쪽에서 오른쪽으로, 줄 끝에서 다음 줄로 이어집니다. 가로 80칸이 layer 1–80입니다. Prefill 줄은 한 칸이 <span id="a2"></span>, 생성 토큰 줄은 한 칸이 4 KiB입니다.</p>
+<canvas id="cv" role="img" aria-label="KV cache 주소 지도. write는 한 줄을 따라 연속으로, read는 한 layer 열을 따라 일정 간격으로 접근한다."></canvas>
+<h3>지금 접근하는 주소</h3>
+<table class="at"><thead><tr><th>동작</th><th>시작 주소</th><th>범위</th><th>주소 패턴</th></tr></thead><tbody id="ar"></tbody></table>
+<h3>시간에 따른 주소 변화</h3>
+<p class="note">가로는 시간 순서, 세로는 주소입니다. 선이 끊김 없이 올라가면 연속 접근이고, 같은 시점에 선이 여러 개면 흩어진 접근입니다. 생성 토큰 영역은 보이도록 확대했습니다.</p>
+<svg id="tr" role="img" aria-label="시간에 따른 read와 write 주소 그래프"></svg>
+<p class="note">논리 주소 기준입니다. 실제 HBM은 채널과 뱅크로 주소를 분산하므로 물리적 접근 순서는 다릅니다. K와 V는 prefill에서는 layer별로 K 전체, V 전체 순으로, 생성 중에는 토큰마다 K, V 순으로 이어 쓴다고 보았습니다. Prefill이 layer 단위로 끝나기 때문에 프롬프트 구간은 layer별로 한 덩어리가 됩니다.</p>
+</section>
+<style>
+h2.s{font-size:22px;margin:0 0 2px}
+#wv{overflow-x:auto;margin-top:8px;padding-bottom:6px}#wi{display:flex;gap:6px;min-width:940px}
+.gp{display:grid;grid-template-rows:auto 1fr}.gp>b{font-size:14px;border-bottom:2px solid var(--line);white-space:nowrap}.gp.on>b{border-color:var(--ink)}
+.cs{display:flex;gap:2px;height:190px}.cs button{flex:1 1 22px;border:0;border-radius:0;padding:0;min-height:0;background:none;display:grid;grid-template-rows:94px 94px;gap:2px}
+.cs button.on{background:var(--soft);box-shadow:0 0 0 2px var(--ink)}
+.u,.dn{display:flex;gap:1px}.u{align-items:end;border-bottom:1px solid var(--mut)}.dn{align-items:start}
+.u i,.dn i{flex:1;opacity:.45}.u i{background:var(--rd)}.dn i{background:var(--wr)}.dv0 i,.past i,.on .u i,.on .dn i{opacity:1}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}th{text-align:start;font-size:14px;font-weight:500;color:var(--mut);border-bottom:2px solid var(--ink);padding:5px 8px}td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.on td{background:var(--soft)}tr.on td:first-child{box-shadow:inset 4px 0 0 var(--ink)}td div{white-space:nowrap;font-weight:600}
+#tb{min-height:390px;margin:22px 0 12px}
+@media(max-width:620px){table{font-size:14px}td,th{padding:6px 4px}td:nth-child(2),th:nth-child(2){display:none}}
+</style>
+<div class="v2"><h2 class="s">전체 단계</h2><p class="note">위 막대는 read, 아래 막대는 write입니다. 높이는 로그 눈금이라, 조금만 높아도 실제 양은 몇 배씩 많습니다. 막대를 누르면 그 단계로 이동합니다.</p>
+<div id="wv" tabindex="-1"><div id="wi"></div></div>
+<div id="tb"><h2 class="s" id="tg"></h2><table><thead><tr><th>단계</th><th>데이터</th><th>Read</th><th>Write</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">FP16, batch 1 기준으로 모델 구조에서 계산한 논리적 접근량입니다. 출력 512토큰을 만들고 대화가 끝나면 KV를 SSD로 옮겨 HBM을 비우는 구성을 가정했습니다. 온칩 SRAM 안의 접근과 중간 activation은 제외했습니다. 점의 개수도 로그 눈금입니다.</p>
+</div><i id="probe" hidden style="color:var(--rd);border:0 solid;border-color:var(--wr) var(--st) var(--em) var(--ink);outline:0 solid var(--mut)"></i></main>
+</template></div>
+<script>
+{
+// panel 1: block animation and HBM/SSD detail. rt = its shadow root, act() = whether it is on screen
+const kvPanel=(rt,act)=>{
+const $=i=>rt.getElementById(i),L=80,TK=327680,G=10,
+PT=['KV','cache는','왜','메모리를','많이','쓰나요?'],GT=['매','토큰마다','K와','V를','저장하고','다음','토큰에서','전부','다시','읽기','때문입니다.'],
+calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=b=>{if(!b)return'0';const u=['B','KiB','MiB','GiB','TiB','PiB'];let i=0;while(b>=1024&&i<5){b/=1024;i++}return(b>=100||Number.isInteger(b)?Math.round(b):b.toFixed(b<10?2:1))+' '+u[i]};
+const S={s:0,i:0,t:0,run:!calm,D:1,h:0,P:6,v:1};
+// phases of one token step; layers before and after the detailed one are swept
+const phases=()=>[...(S.D>1?['pre']:[]),'in','qkv','write','read','score','soft','sum','ffn',...(S.D<L?['post']:[]),'out'];
+const DUR={pre:1500,in:900,qkv:1500,write:1900,read:2300,score:1500,soft:1700,sum:1500,ffn:1600,post:2400,out:1500};
+// HBM traffic of one layer in one token step (bytes, FP16)
+const NORM=16384,MB=1048576,WL={in:NORM,qkv:160*MB,sum:128*MB,ffn:1344*MB+NORM},HEAD=128256*8192*2+NORM,EMB=16384;
+const layerW=WL.in+WL.qkv+WL.sum+WL.ffn;
+const range=n=>Array.from({length:n},(_,i)=>i);
+$('tower').innerHTML='<i></i>'.repeat(L);
+$('hs').innerHTML=range(8).map(h=>`<button data-h="${h}" aria-label="KV head ${h+1} 선택"><span class="q">${'<i></i>'.repeat(8)}</span><span class="kv"><i>K</i><i>V</i></span></button>`).join('');
+$('grid').innerHTML=range(8).map(h=>`<div class="row"><em>${h+1}</em>${'<span class="c"><i></i><i></i></span>'.repeat(16)}</div>`).join('');
+$('sc').innerHTML=$('sm').innerHTML='<i></i>'.repeat(16);
+const ticks=[...$('tower').children],rows=[...$('grid').children],cells=rows.map(r=>[...r.querySelectorAll('.c')]),
+nodes=[...rt.querySelectorAll('[data-n]')],hb=[...$('hs').children],scb=[...$('sc').children],smb=[...$('sm').children];
+const raw=(h,q,j)=>{const x=Math.sin(h*127.1+q*31.7+j*74.7+S.D*9.3)*43758.5453;return(x-Math.floor(x))*4-2};
+const set=(e,c,on)=>e.classList.toggle(c,!!on),put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
+
+function view(){
+ const ph=phases(),p=ph[S.i],s=S.s,pre=s===0,at=ph.indexOf(p),f=Math.min(1,S.t/DUR[p]);
+ const past=n=>at>=ph.indexOf(n);
+ let done=0,cur=S.D;
+ if(p==='pre'){done=Math.floor(f*(S.D-1));cur=Math.min(S.D-1,done+1)}
+ else if(p==='post'){done=S.D+Math.floor(f*(L-S.D));cur=Math.min(L,done+1)}
+ else if(p==='out'){done=L;cur=L}
+ else done=S.D-1;
+ const sweep=p==='pre'||p==='post',inD=!sweep&&p!=='out';
+ const wl=done+(inD&&past('write')?1:0),rl=done+(inD&&past('read')?1:0);
+ const newN=pre?S.P:1,old=pre?0:S.P+s-1;
+ const w=wl/L*newN*TK,r=rl/L*old*TK;
+ let pr=0;for(let k=1;k<s;k++)pr+=S.P+k-1;
+ const tw=old*TK+w,tr=pr*TK+r,full=Math.max(newN,old)*TK;
+ ticks.forEach((e,i)=>{set(e,'c',p!=='out'&&i===cur-1);set(e,'d',!pre&&i<done);set(e,'p',pre&&i<done)});
+ put('lnow',p==='out'?'80개 layer 완료':`현재 layer ${cur}`);put('ml',String(cur));put('ml2',String(cur));put('dl',String(S.D));
+ nodes.forEach(e=>set(e,'on',e.dataset.n===p||(p==='write'&&e.dataset.n==='qkv')||(p==='read'&&e.dataset.n==='score')||sweep));
+ const o=pre?0:5+s,n=pre?6:o+1,wrote=!inD||past('write');
+ cells.forEach(row=>row.forEach((c,j)=>{const isNew=j>=o&&j<n;
+  const W=isNew&&(p==='write'||sweep),R=j<o&&(p==='read'||sweep);
+  set(c,'wr',W);set(c,'rd',R);set(c,'st',!W&&!R&&(j<o||(isNew&&wrote)))}));
+ rows.forEach((e,h)=>set(e,'s',h===S.h));
+ hb.forEach((e,h)=>{set(e,'s',h===S.h);e.setAttribute('aria-pressed',h===S.h);set(e.lastChild,'hot',p==='qkv'||p==='write')});
+ const a=range(n).map(j=>raw(S.h,n,j)),ex=a.map(Math.exp),z=ex.reduce((x,y)=>x+y,0),mx=Math.max(...ex);
+ const sOn=inD?past('score'):true,mOn=inD?past('soft'):true;
+ scb.forEach((e,j)=>{e.style.height=sOn&&j<n?Math.max(4,Math.abs(a[j])*24)+'%':'0';e.style.transform=j<n?`translateY(${a[j]>0?-50:50}%)`:''});
+ smb.forEach((e,j)=>e.style.height=mOn&&j<n?ex[j]/mx*100+'%':'0');
+ put('smx',mOn?`합 = 1, 최대 ${(mx/z*100).toFixed(0)}%`:'합 = 1');
+ let wt=newN*EMB+done*layerW;if(inD)for(const k in WL)if(past(k))wt+=WL[k];if(p==='out')wt+=HEAD;
+ put('wt',fmt(wt));record(p,done,cur,old,newN,sweep,past);[...$('ws').children].forEach(e=>set(e,'on',sweep||e.dataset.w===p));
+ rt.querySelectorAll('[data-p]').forEach(e=>set(e,'on',sweep?!/^(emb|out)$/.test(e.dataset.p):e.dataset.p===p||(e.dataset.p==='emb'&&p==='in'&&S.D===1)));
+ put('w',fmt(w));put('r',fmt(r));put('tw',fmt(tw));put('tr',fmt(tr));put('ra',tw?(tr/tw).toFixed(1)+'배':'0');
+ $('wb').style.width=w/full*100+'%';$('rb').style.width=r/full*100+'%';
+ put('scale',S.P>6?`프롬프트 1칸 = ${(S.P/6).toLocaleString()} 토큰, 생성 1칸 = 1 토큰.`:'1칸 = 1 토큰.');
+}
+const tm=x=>x>=60?(x/60).toFixed(1)+'분':x>=1?x.toFixed(1)+'초':x>=1e-3?(x*1e3).toFixed(x<.1?1:0)+' ms':(x*1e6).toFixed(x<1e-5?2:0)+' µs';
+// every HBM access of one token step, in order: phase, name, write?, bytes, offset inside the layer
+$('mw').innerHTML=$('mk').innerHTML='<i></i>'.repeat(L);
+const mw=[...$('mw').children],mk=[...$('mk').children],EMS=128256*EMB,KVL=8192*4096;
+const segs=(old,n)=>{let o=0;const w=(p,t,b)=>{const x={p,t,b,o,z:'W'};o+=b;return x},k=(p,t,b,q,wr)=>({p,t,b,o:q,wr,z:'KV'});
+ return[w('in','RMSNorm',NORM),w('qkv','W_Q',128*MB),w('qkv','W_K',16*MB),w('qkv','W_V',16*MB),
+ k('write','새 K',n*2048,old*2048,1),k('write','새 V',n*2048,KVL/2+old*2048,1),
+ ...(old?[k('read',`과거 K ${old.toLocaleString()}토큰`,old*2048,0),k('read',`과거 V ${old.toLocaleString()}토큰`,old*2048,KVL/2)]:[]),
+ w('sum','W_O',128*MB),w('ffn','RMSNorm',NORM),w('ffn','FFN W_gate',448*MB),w('ffn','FFN W_up',448*MB),w('ffn','FFN W_down',448*MB)]};
+let lk='';
+function record(p,done,cur,old,n,sweep,past){
+ const bw=$('hb').value*1e12,k=[p,done,cur,old,n,bw,S.D].join();if(k===lk)return;lk=k;
+ const A=segs(old,n),m=A.length,lb=A.reduce((q,x)=>q+x.b,0),inD=!sweep&&p!=='out',all=m*L+3;
+ const cnt=1+done*m+(inD?A.filter(x=>past(x.p)).length:0)+(p==='out'?2:0);
+ const get=i=>{
+  if(!i)return{t:'토큰 임베딩',b:n*EMB,z:'W',a:-1,at:0,on:p==='in'&&S.D===1};
+  const t0=n*EMB;
+  if(i>m*L){const f=i===m*L+1;return{t:f?'마지막 RMSNorm':'LM head',b:f?NORM:HEAD-NORM,z:'W',a:EMS+L*layerW+(f?0:NORM),at:t0+L*lb+(f?0:NORM),on:p==='out'}}
+  const l=Math.floor((i-1)/m),j=(i-1)%m,x=A[j];let q=0;for(let y=0;y<j;y++)q+=A[y].b;
+  return{...x,t:`Layer ${l+1}, ${x.t}`,a:x.z==='W'?EMS+l*layerW+x.o:l*KVL+x.o,at:t0+l*lb+q,on:sweep?l===done-1:l===S.D-1&&x.p===p}};
+ const N=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});let h='';
+ for(let i=cnt-1;i>cnt-14;i--){
+  if(i<0){h+='<tr><td colspan="6"></td></tr>';continue}
+  const x=get(i),c=x.wr?'wr':x.z==='W'?'wt':'rd';
+  h+=`<tr class="${x.on?'on':''}"><td>${N(i+1,0)}</td><td><span class="tag" style="background:var(--${c})">${x.wr?'Write':'Read'}</span></td><td>${x.t}</td><td class="${x.wr?'cw':x.z==='W'?'ct':'cr'}">${fmt(x.b)}</td><td>${x.a<0?'가중치, 토큰별 행':x.z==='W'?`가중치 + ${N(x.a/MB,1)} MiB`:`KV + ${N(x.a/MB,3)} MiB`}</td><td>${N(x.at/bw*1e6,1)} µs</td></tr>`}
+ $('log').innerHTML=h;
+ put('lcnt',`이번 토큰 step의 HBM 접근 ${N(cnt,0)} / ${N(all,0)}번째`);
+ put('mcnt',`모델 전체를 ${S.s+1}번째 read 중`);
+ const nm={in:'정규화 가중치 read',qkv:'W_Q, W_K, W_V read',write:'새 K·V write',read:old?'과거 K·V read':'KV read 없음',score:'HBM 접근 없음 (온칩 연산)',soft:'HBM 접근 없음 (온칩 연산)',sum:'W_O read',ffn:'FFN 가중치 read'}[p];
+ put('mnow',(S.s?`Decode ${S.s}`:'Prefill')+', '+(p==='out'?'LM head read':`layer ${cur}`+(nm?`, ${nm}`:'의 가중치와 KV 접근')));
+ put('mfill',`${N(old+(cnt>5?n:0),0)}토큰 저장됨`);
+ const wOn=sweep||WL[p],kd=done+(inD&&past('read')?1:0),wd=done+(inD&&past('write')?1:0);
+ mw.forEach((e,i)=>{set(e,'d',i<done||(inD&&i===cur-1));set(e,'c',p!=='out'&&i===cur-1&&wOn)});
+ mk.forEach((e,i)=>{const me=p!=='out'&&i===cur-1;e.style.setProperty('--h',(old+(i<wd?n:0))/8192*100+'%');
+  if(old+(i<wd?n:0))e.style.setProperty('--h',`max(4px,${(old+(i<wd?n:0))/8192*100}%)`);
+  set(e,'d',old&&i<kd);set(e,'w',me&&p==='write');set(e,'r',me&&old&&(p==='read'||sweep))});
+}
+const cell=(b,c)=>`<span class="${b?c:'z'}">${b?fmt(b):'0'}</span>`;
+const tds=(tb,html)=>{$(tb).innerHTML=html;const h=[...$(tb).parentNode.tHead.rows[0].cells].map(x=>x.textContent);for(const t of $(tb).rows)[...t.cells].forEach((c,i)=>c.dataset.l=h[i])};
+let key='';
+function traffic(){
+ const pre=S.s===0,n=pre?S.P:1,old=pre?0:S.P+S.s-1,bw=$('hb').value*1e12,k=[S.s,S.P,bw].join();
+ if(k===key)return;key=k;
+ // phase, name, data, read, write, repeats, access pattern, colour class
+ const R=[['emb','토큰 임베딩','임베딩 행',n*EMB,0,1,'토큰당 16 KiB, 위치가 흩어진 read','ct'],
+ ['in','RMSNorm','정규화 가중치',WL.in,0,L,'작은 read','ct'],
+ ['qkv','Q, K, V 생성','W_Q, W_K, W_V',WL.qkv,0,L,'큰 순차 read, 매 step 같은 주소','ct'],
+ ['write','KV cache write','새 토큰의 K·V',0,n*4096,L,pre?'프롬프트 전체를 한꺼번에 write':'Layer마다 4 KiB (head당 512 B) 추가','cr'],
+ ['read','KV cache read','과거 토큰의 K·V',old*4096,0,L,pre?'방금 계산한 값을 바로 사용':'전부 read, 토큰마다 layer당 4 KiB씩 증가','cr'],
+ ['score','QKᵀ / √128','중간값',0,0,L,'온칩 연산',''],['soft','Softmax','중간값',0,0,L,'온칩 연산',''],
+ ['sum','V 가중합과 W_O','W_O',WL.sum,0,L,'큰 순차 read, 매 step 같은 주소','ct'],
+ ['ffn','RMSNorm과 FFN','W_gate, W_up, W_down',WL.ffn,0,L,'가장 큰 순차 read, 매 step 같은 주소','ct'],
+ ['out','LM head','출력 가중치',HEAD,0,1,'마지막에 한 번 read','ct']];
+ let a=0,b=0;R.forEach(x=>{a+=x[3]*x[5];b+=x[4]*x[5]});
+ tds('iot',R.map(x=>`<tr data-p="${x[0]}"><td><button data-j="${x[0]}">${x[1]}</button></td><td>${x[2]}</td><td>${cell(x[3],x[7])}</td><td>${cell(x[4],'cw')}</td><td>${x[5]>1?fmt((x[3]+x[4])*L):'layer와 무관, 1회'}</td><td>${x[6]}</td></tr>`).join('')
+ +`<tr class="sum"><td>토큰 step 합계</td><td></td><td>${fmt(a)}</td><td>${fmt(b)}</td><td>${fmt(a+b)}</td><td></td></tr>`);
+ put('q1',fmt(a));put('q2',fmt(b));put('q3',tm((a+b)/bw));
+ const g=R.filter(x=>x[5]===L&&x[3]+x[4]),tot=g.reduce((q,x)=>q+x[3]+x[4],0);let at=0;
+ g.forEach(x=>{x.l=at/tot*100;x.v=(x[3]+x[4])/tot*100;at+=x[3]+x[4]});
+ const lane=(t,c,ks)=>`<div class="ln"><span class="${c}">${t}</span><div>${g.filter(x=>ks.includes(x[0])).map(x=>`<i data-p="${x[0]}" style="left:min(${x.l}%,100% - 3px);width:${x.v}%;background:currentColor" class="${c}"></i>`).join('')}</div></div>`;
+ $('lanes').innerHTML=lane('가중치 read','ct',['in','qkv','sum','ffn'])+lane('KV read','cr',['read'])+lane('KV write','cw',['write']);
+ put('axe',`${tm(tot/bw)} (${fmt(tot)})`);
+}
+$('iot').onclick=e=>{const j=e.target.dataset.j;if(!j)return;S.run=false;S.t=0;S.i=phases().indexOf(j==='emb'?'in':j);location.hash='block';enter()};
+function session(){
+ const P=+$('a1').value,O=+$('a2').value,d=+$('a3').value,rb=$('a4').value*1e9,wb=$('a5').value*1e9,hb=$('hb').value*1e12;
+ const steps=O-1,N=P+steps,kv=N*TK,W=L*layerW+HEAD,all=W+128256*EMB,Q=256;
+ const dk=(steps*P+steps*(steps-1)/2)*TK;
+ const R=[['모델 적재','모델 가중치 전체',0,all,all,0],['첫 prefill',`가중치 read, 프롬프트 ${P.toLocaleString()}개의 KV write`,W+P*EMB,P*TK,0,0],
+ [`Decode ${steps.toLocaleString()} step`,`가중치 ${fmt(steps*W)}, KV read ${fmt(dk)}`,steps*(W+EMB)+dk,steps*TK,0,0],
+ ['대화 종료, KV 저장',`KV ${N.toLocaleString()}토큰 (HBM → SSD)`,kv,0,0,kv],['다음 대화, KV 복원',`KV ${N.toLocaleString()}토큰 (SSD → HBM)`,0,kv,kv,0],
+ ['이어서 prefill',`가중치와 복원한 KV read, 새 토큰 ${Q}개의 KV write`,W+Q*EMB+kv,Q*TK,0,0]];
+ tds('sst',R.map((x,i)=>`<tr><td><strong>${i+1}. ${x[0]}</strong></td><td>${x[1]}</td><td>${cell(x[2],'cr')}</td><td>${cell(x[3],'cw')}</td><td>${cell(x[4],'cr')}</td><td>${cell(x[5],'cw')}</td><td>${tm(Math.max((x[2]+x[3])/hb,x[4]/rb,x[5]/wb))}</td></tr>`).join(''));
+ put('oa1',P.toLocaleString());put('oa2',O.toLocaleString());put('oa3',d.toLocaleString()+'회');
+ put('z1',fmt(kv));put('z2',tm(kv/rb));put('z3',fmt(kv*d));
+}
+function words(){
+ const p=phases()[S.i],s=S.s,pre=s===0,old=pre?0:S.P+s-1,N=x=>x.toLocaleString(),kind=pre?'Prefill':`Decode ${s}`;
+ const T={
+ pre:[`앞쪽 layer 1–${S.D-1} 통과`,'각 layer가 자기 몫의 KV cache를 따로 쓰고 읽습니다.'],
+ in:['입력 정규화',pre?`프롬프트 ${N(S.P)}개 토큰이 한꺼번에 들어옵니다.`:`직전에 만든 토큰 “${GT[s-1]}” 하나만 들어옵니다.`],
+ qkv:['Q, K, V 계산',pre?'모든 프롬프트 토큰의 Q, K, V를 병렬로 만듭니다.':'새 토큰의 Q, K, V만 계산합니다. 과거 토큰의 K, V는 다시 계산하지 않습니다.'],
+ write:['KV cache write',pre?`프롬프트 전체의 K·V를 저장합니다. 이 layer에 ${fmt(S.P*4096)}.`:'새 토큰의 K·V 한 칸을 8개 KV head에 추가합니다. 이 layer에 4 KiB.'],
+ read:[pre?'KV cache read 없음':'KV cache read',pre?'Prefill에서는 방금 계산한 K·V를 바로 사용합니다.':`과거 ${N(old)}개 토큰의 K·V를 모두 읽습니다. 이 layer에서 ${fmt(old*4096)}.`],
+ score:['Attention score','Q와 모든 K의 내적을 √128로 나눕니다. 음수도 나옵니다.'],
+ soft:['Softmax','Score를 합이 1인 가중치로 바꿉니다. 어느 과거 토큰을 얼마나 참고할지가 정해집니다.'],
+ sum:['V의 가중합','가중치로 V를 섞고 64개 head의 결과를 이어 붙입니다.'],
+ ffn:['FFN','토큰별로 독립 연산합니다. 가중치는 읽지만 KV cache 접근은 없습니다.'],
+ post:[`나머지 layer ${S.D+1}–80 통과`,'같은 write와 read가 layer마다 반복되어 80배가 됩니다.'],
+ out:['LM head → 다음 토큰',`“${GT[s]}”를 출력합니다. `+(s<G?'다음 step의 입력이 됩니다.':'예시 생성이 끝났습니다.')]}[p];
+ const nw=pre?S.P:1,io=WL[p]?`<span class="ct">HBM read: 가중치 ${fmt(WL[p])}</span>`:p==='write'?`<span class="cw">HBM write: KV ${fmt(nw*4096)}</span>`:p==='read'&&!pre?`<span class="cr">HBM read: KV ${fmt(old*4096)}</span>`:p==='out'?`<span class="ct">HBM read: LM head ${fmt(HEAD)}</span>`:p==='pre'||p==='post'?`<span>Layer마다 HBM read ${fmt(layerW+old*4096)}, write ${fmt(nw*4096)}</span>`:'<span class="z">HBM 접근 없음, 온칩에서 계산</span>';
+ $('cap').innerHTML=`<strong>${kind}: ${T[0]}</strong>${T[1]}<span class="io">${io}</span>`;
+ traffic();
+ const shown=s+(p==='out'?1:0);
+ $('tape').innerHTML=PT.map(t=>`<span class="${pre&&p!=='out'?'now':''}">${t}</span>`).join('')+GT.slice(0,shown).map((t,i)=>`<span class="g ${i===shown-1?'now':''}">${t}</span>`).join('');
+ put('play',S.run?'일시정지':'재생');
+ $('prev').disabled=$('prev10').disabled=S.s===0&&S.i===0;$('next').disabled=$('next10').disabled=ended();
+}
+function fly(p){
+ $('fly').textContent='';if(calm||!$('stage').offsetWidth||!['write','read','qkv','sum','ffn'].includes(p))return;
+ const b=$('stage').getBoundingClientRect(),mid=e=>{const r=e.getBoundingClientRect();return[r.left-b.left+r.width/2,r.top-b.top+r.height/2]},
+ o=S.s?5+S.s:0,cols=p==='write'?(S.s?[o]:range(6)):range(o),col=getComputedStyle(document.documentElement);
+ if(WL[p]){ // weights: HBM strip to the compute node
+  const A=mid($('ws').querySelector(`[data-w=${p}]`)),B=mid(rt.querySelector(`[data-n=${p}]`)),q=p==='ffn'?48:14;
+  for(let k=0;k<q;k++){const e=document.createElement('i'),y=(k%6-2.5)*7;e.style.background=col.getPropertyValue('--swt');$('fly').append(e);
+   e.animate([{transform:`translate(${A[0]}px,${A[1]+y/2}px)`,opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.85},{transform:`translate(${B[0]}px,${B[1]+y}px)`,opacity:0}],{duration:800/S.v,delay:k*16/S.v,easing:'ease-in-out',fill:'backwards'})}
+  return}
+ for(let h=0;h<8;h++)for(const j of cols){
+  const c=mid(cells[h][j]),d=p==='write'?mid(hb[h].lastChild):mid(scb[j]);
+  const [A,B]=p==='write'?[d,c]:[c,d],e=document.createElement('i');
+  e.style.background=col.getPropertyValue(p==='write'?'--swr':'--srd');$('fly').append(e);
+  const t=q=>`translate(${q[0]}px,${q[1]}px)`;
+  e.animate([{transform:t(A),opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.85},{transform:t(B),opacity:0}],{duration:1000/S.v,delay:(h*50+j*22)/S.v,easing:'ease-in-out',fill:'backwards'});
+ }
+}
+const enter=()=>{words();view();fly(phases()[S.i])};
+function step(){
+ S.t=0;if(S.i<phases().length-1)S.i++;
+ else if(S.s<G){S.s++;S.i=0}
+ else{S.run=false;S.t=DUR.out;words();return}
+ enter();
+}
+const ended=()=>S.s===G&&S.i===phases().length-1;
+const reset=()=>{S.s=S.i=S.t=0;enter()};
+let last=0;
+function tick(now){const dt=Math.min(100,now-last);last=now;
+ if(act()&&S.run){S.t+=dt*S.v;const p=phases()[S.i];if(S.t>=DUR[p])step();else if(p==='pre'||p==='post')view()}
+ requestAnimationFrame(tick)}
+$('play').onclick=()=>{S.run=!S.run;if(S.run&&ended())reset();else words()};
+// manual move by d phases, stopping at either end
+function go(d){
+ S.run=false;
+ for(let k=Math.abs(d);k--;){
+  if(d>0){if(S.i<phases().length-1)S.i++;else if(S.s<G){S.s++;S.i=0}else break}
+  else if(S.i>0)S.i--;else if(S.s>0){S.s--;S.i=phases().length-1}else break;
+ }
+ const p=phases()[S.i];S.t=p==='pre'||p==='post'?DUR[p]:0;enter();
+}
+$('prev10').onclick=()=>go(-10);$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('next10').onclick=()=>go(10);
+// keyboard: a slider or list reached by keyboard keeps its own arrow keys; one used by pointer gives focus back
+const KEYS={ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10};let ptr=false;
+addEventListener('pointerdown',()=>ptr=true,true);
+rt.addEventListener('change',e=>{if(ptr)e.target.blur()},true);
+addEventListener('keydown',e=>{
+ ptr=false;if(!act())return;const d=KEYS[e.key];
+ if(!d||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.composedPath()[0].closest?.('input,select'))return;
+ e.preventDefault();if(d>0?!ended():S.s||S.i)go(d);
+});
+$('again').onclick=()=>{S.run=!calm;reset()};
+$('spd').onchange=e=>S.v=+e.target.value;
+$('plen').onchange=e=>{S.P=+e.target.value;reset()};
+$('lay').oninput=e=>{S.D=+e.target.value;S.i=S.t=0;enter()};
+hb.forEach((e,h)=>e.onclick=()=>{S.h=h;view()});
+
+// calculator
+const WB=(L*(2*8192*8192+2*8192*1024+3*8192*28672+2*8192)+8192+128256*8192)*2; // weights read per step, input embedding excluded
+function calc(){
+ const c=2**$('ic').value,b=+$('ib').value,v=+$('is').value,y=+$('ip').value,t=TK/2*y,cap=c*b*t,w=b*t;
+ put('oc',c.toLocaleString()+' 토큰');put('ob',b+'개');put('os',v+' tok/s');
+ put('k1',fmt(cap));put('k2',fmt(cap*v)+'/s');put('k3',fmt(w));put('k4',fmt(w*v)+'/s');
+ const m=Math.max(cap,WB);
+ $('cb').innerHTML=[['KV read',cap,'--srd'],['KV write',w,'--swr'],['가중치 read',WB,'--swt']].map(([n,x,k])=>`<div class="b"><span>${n}</span><div><i style="width:${x/m*100}%;background:var(${k})"></i></div><b>${fmt(x)}</b></div>`).join('');
+ const q=Math.ceil(WB/(c*t));
+ put('say',`가중치 read(FP16)는 batch가 함께 나눠 쓰지만 KV read는 시퀀스마다 늘어납니다. 이 context에서는 batch ${q.toLocaleString()}개부터 KV read가 가중치 read보다 커집니다.`);
+ put('cn',c>8192?'8,192 토큰이 넘는 구간은 KV 구조가 같은 Llama 3.1 70B(최대 128K)에 해당합니다.':'Llama 3 70B의 최대 context는 8,192 토큰입니다.');
+}
+const ids=['ic','ib','is','ip','hb','a1','a2','a3','a4','a5'];ids.slice(0,4).forEach(i=>$(i).oninput=calc);ids.slice(5).forEach(i=>$(i).oninput=session);
+$('hb').oninput=()=>{traffic();view();session()};
+const boot=d=>{if(d&&d.S){Object.assign(S,d.S);ids.forEach((i,k)=>$(i).value=d.c[k]??$(i).value);$('spd').value=S.v;$('plen').value=S.P;$('lay').value=S.D}
+ enter();calc();session();requestAnimationFrame(t=>{last=t;tick(t)})};
+return{boot,snap:()=>({S,c:ids.map(i=>$(i).value)}),show(){$('fly').textContent='';view()}};
+};
+// panel 2: read/write flow and address view
+const rwPanel=(rt,act)=>{
+const $=i=>rt.getElementById(i),K=1024,M=K*K,L=80,TK=320*K,E=16*K,LW=1632*M+2*E,HD=128256*8192*2+E,ALL=L*LW+HD+128256*E,OUT=512,
+calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=b=>{if(!b)return'0';const u=['B','KiB','MiB','GiB','TiB'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return(b>=100||Number.isInteger(b)?Math.round(b):b.toFixed(b<10?2:1))+' '+u[i]};
+const N=x=>x.toLocaleString('en-US'),put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t},set=(e,c,on)=>e.classList.toggle(c,!!on);
+const S={i:0,t:0,run:!calm,v:1,P:4000};let ST=[],GR=[];
+// a = [HBM read, HBM write, SSD read, SSD write]; src: which stored data is touched
+function build(){
+ ST=[];GR=[];const P=S.P;let kv=0,ssd=0,w=0;
+ const g=(n,s)=>GR.push({n,s,from:ST.length});
+ const add=(n,d,a,o={})=>{if(o.kv!=null)kv=o.kv;if(o.ssd!=null)ssd=o.ssd;if(o.w)w=1;ST.push({n,d,a,g:GR.length-1,kv,ssd,w,c:o.c||n,x:o.x||'w'})};
+ g('모델 적재','적재');add('가중치를 SSD에서 HBM으로','모델 가중치 전체',[0,ALL,ALL,0],{w:1,c:'대기',x:'load'});
+ const pass=(old,n)=>{
+  add('임베딩 read',`토큰 ${N(n)}개의 임베딩 행`,[n*E,0,0,0],{c:'임베딩'});
+  add('Layer 1: Q·K·V 가중치 read','RMSNorm, W_Q, W_K, W_V',[160*M+E,0,0,0],{c:'Q, K, V 계산'});
+  add('Layer 1: 새 KV write',`새 토큰 ${N(n)}개의 K·V`,[0,n*4096,0,0],{c:'K, V 저장',x:'k'});
+  if(old)add('Layer 1: 과거 KV read',`과거 토큰 ${N(old)}개의 K·V`,[old*4096,0,0,0],{c:'Attention, softmax',x:'k'});
+  add('Layer 1: 출력 가중치 read','W_O',[128*M,0,0,0],{c:'Head 결과 합치기'});
+  add('Layer 1: FFN 가중치 read','RMSNorm, W_gate, W_up, W_down',[1344*M+E,0,0,0],{c:'FFN'});
+  add('Layer 2–80: 같은 순서 반복','79개 layer의 가중치와 KV',[79*(LW+old*4096),79*n*4096,0,0],{c:'Layer 2–80 계산',x:'b',kv:old+n});
+  add('LM head read','마지막 RMSNorm, LM head',[HD,0,0,0],{c:'다음 토큰 선택'})};
+ g('Prefill','Prefill');pass(0,P);
+ for(let d=1;d<4;d++){g(`Decode ${d}`,`Decode ${d}`);pass(P+d-1,1)}
+ const a=4,b=OUT-1,c=b-a+1,sum=c*(P-1)+(a+b)*c/2;
+ g(`Decode ${a}–${b}`,'나머지 decode');add(`같은 decode ${c}번 반복`,`가중치 ${fmt(c*(L*LW+HD))}, 과거 KV ${fmt(sum*TK)}`,[c*(L*LW+HD+E)+sum*TK,c*TK,0,0],{c:'토큰 생성 반복',x:'b',kv:P+b});
+ const z=P+b;g('KV 저장','KV 저장');add('KV를 HBM에서 SSD로',`토큰 ${N(z)}개의 K·V`,[z*TK,0,0,z*TK],{c:'대기',x:'save',kv:0,ssd:z});
+ g('KV 복원','KV 복원');add('다음 대화에서 KV를 SSD에서 HBM으로',`토큰 ${N(z)}개의 K·V`,[0,z*TK,z*TK,0],{c:'대기',x:'rest',kv:z});
+ GR.forEach((q,i)=>q.to=i+1<GR.length?GR[i+1].from:ST.length);
+ const H=(b,m)=>b?Math.max(3,(Math.log2(b)-11)/36*m):0;
+ $('wi').innerHTML=GR.map((q,i)=>`<div class="gp" style="flex:${q.to-q.from>1?q.to-q.from+' 1 0':'0 0 92px'}"><b>${q.s}</b><div class="cs">${ST.slice(q.from,q.to).map((x,j)=>{const r=[x.a[0],x.a[2]].filter(Boolean),w=[x.a[1],x.a[3]].filter(Boolean);return`<button tabindex="-1" data-i="${q.from+j}" aria-label="${x.n}" title="${x.n}"><span class="u">${r.map(b=>`<i style="height:${H(b,92)}px"></i>`).join('')}</span><span class="dn">${w.map(b=>`<i style="height:${H(b,92)}px"></i>`).join('')}</span></button>`}).join('')}</div></div>`).join('');
+}
+const dur=()=>ST[S.i].x==='b'?5200:2300,last=()=>S.i===ST.length-1;
+// ---- address view: every write goes to the next free address ----
+const EM=128256*E,X=(a)=>{const h=Math.round(a).toString(16).toUpperCase().padStart(10,'0');return'0x'+h.slice(0,2)+'_'+h.slice(2,6)+'_'+h.slice(6)};
+const pre=l=>ALL+(l-1)*S.P*4096,dec=(d,l)=>ALL+S.P*TK+(d-1)*TK+(l-1)*4096,wl=l=>EM+(l-1)*LW;
+// where we are: pass g (0 load, 1 prefill, 2-4 decode, 5 rest, 6 save, 7 restore), token row d, layer l
+function where(f){
+ const x=ST[S.i],g=x.g,j=S.i-GR[g].from,o={g,d:g>1&&g<5?g-1:0,l:1,w:0,r:0,wd:0,rd:0,x:0,f};
+ if(g===5){o.d=Math.min(511,4+Math.floor(f*508));o.l=f===1?80:1+Math.floor(f*320)%80;o.w=o.r=1;o.wd=o.rd=o.l;o.x=f;return o}
+ if(g===0||g>5){o.x=f;return o}
+ const n=ST[S.i].x,a=x.a;
+ if(n==='b'){o.l=Math.min(80,2+Math.floor(f*79));o.w=1;o.r=g>1;o.wd=o.rd=o.l;o.x=(1+f*79)/80}
+ else if(j===GR[g].to-GR[g].from-1){o.l=80;o.wd=o.rd=80;o.x=1;o.lm=1}
+ else{const wj=2,rj=g>1?3:9;o.w=j===wj;o.r=j===rj;o.wd=j>=wj?1:0;o.rd=j>=rj?1:0;o.x=j/8/80}
+ return o}
+function addr(f){
+ const o=where(f),cv=$('cv'),W=cv.clientWidth,Hh=336,dp=devicePixelRatio||1;if(!W)return;
+ if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Hh*dp}
+ const c=cv.getContext('2d'),cs=getComputedStyle($('probe')),[rd,wr,st,em,ink,mut]=['color','borderTopColor','borderRightColor','borderBottomColor','borderLeftColor','outlineColor'].map(k=>cs[k]);
+ c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,W,Hh);c.font='13px "IBM Plex Sans KR","Malgun Gothic",sans-serif';c.textBaseline='middle';
+ const l0=78,cw=(W-l0)/80,ROW=12,gap=cw>5?1:.6,last=o.g>5?511:o.d,first=Math.max(1,last-ROW+1);
+ const cell=(y,h,l,col,al)=>{c.globalAlpha=al;c.fillStyle=col;c.fillRect(l0+(l-1)*cw,y,Math.max(1,cw-gap),h);c.globalAlpha=1};
+ const lab=(t,y,on)=>{c.fillStyle=on?ink:mut;c.fillText(t,0,y)};
+ const total=S.P*TK+511*TK,seq=o.g>5;
+ // prefill row
+ lab('Prefill',30,o.g===1);
+ for(let l=1;l<=80;l++){let col=em,al=1;const have=o.g>1&&o.g<7||o.g===1&&l<=o.wd;
+  if(have)col=st;
+  if(o.g===1&&l<=o.wd){col=wr;al=o.w&&l===o.l?1:.4}
+  if(o.g>1&&o.g<6&&l<=o.rd){col=rd;al=o.r&&l===o.l?1:.35}
+  if(seq&&(l-1)*S.P*4096<o.f*total){col=o.g===6?rd:wr;al=.75}
+  cell(8,46,l,col,al)}
+ // generated-token rows
+ for(let q=0;q<ROW;q++){const d=first+q,y=66+q*21;if(d>511)break;
+  lab(`생성 ${d}`,y+8,d===o.d);
+  for(let l=1;l<=80;l++){let col=em,al=1;
+   if(d<o.d||seq)col=o.g===7?em:st;
+   if(o.g>1&&o.g<6){if(d<o.d&&l<=o.rd){col=rd;al=o.r&&l===o.l?1:.35}
+    if(d===o.d&&l<=o.wd){col=wr;al=o.w&&l===o.l?1:.4}}
+   if(seq&&S.P*TK+(d-1)*TK+(l-1)*4096<o.f*total){col=o.g===6?rd:wr;al=.75}
+   cell(y,17,l,col,al)}}
+ lab('layer',326);c.fillStyle=mut;c.fillText('1',l0,326);c.textAlign='center';c.fillText('40',l0+39.5*cw,326);c.textAlign='right';c.fillText('80',W,326);c.textAlign='left';
+ if(o.g>1&&o.g<6&&o.l){c.strokeStyle=ink;c.lineWidth=1.5;if(o.r)c.strokeRect(l0+(o.l-1)*cw-1.5,5,cw+2,(Math.min(o.d,ROW)-(o.d>ROW?1:1))*21+(o.d>1?58:52))}
+ put('a1',o.g>1&&o.g<6?`${N(o.d)}개`:o.g===6?'1개 (전체 연속)':'없음');put('a2',fmt(S.P*4096));
+ // address table
+ const T=[],R='<b class="R">Read</b> ',Wt='<b class="W">Write</b> ',x=ST[S.i],n=x.n,l=o.l,j=S.i-GR[o.g].from;
+ const kvr=()=>{T.push([R+`KV, 프롬프트 (layer ${l})`,X(pre(l)),fmt(S.P*4096),'한 덩어리로 연속']);
+  if(o.d>1)T.push([R+`KV, 생성 토큰 1–${o.d-1} (layer ${l})`,X(dec(1,l)),`4 KiB × ${o.d-1}개`,'320 KiB씩 건너뜀'])};
+ const kvw=()=>T.push([Wt+`새 KV (layer ${l})`,X(o.g===1?pre(l):dec(o.d,l)),fmt((o.g===1?S.P:1)*4096),'직전 KV write 바로 다음']);
+ const wt=(t,a,b)=>T.push([R+t,X(a),fmt(b),'직전 가중치 read에 이어 연속']);
+ if(o.g===0)T.push([Wt+'모델 가중치',X(0),fmt(ALL),'처음부터 끝까지 연속']);
+ else if(o.g===6)T.push([R+'KV 전체',X(ALL),fmt(total),'쓴 순서 그대로 연속']);
+ else if(o.g===7)T.push([Wt+'KV 전체',X(ALL),fmt(total),'처음부터 끝까지 연속']);
+ else if(o.g===5||x.x==='b'){wt(`가중치 (layer ${l})`,wl(l),LW);kvw();if(o.g>1)kvr()}
+ else if(o.lm)wt('LM head',wl(81),HD);
+ else if(o.w)kvw();else if(o.r)kvr();
+ else if(j===0)T.push([R+'임베딩',`${X(0)} 이후`,`16 KiB × ${N(o.g===1?S.P:1)}개`,'토큰 번호에 따라 흩어짐']);
+ else if(/Q·K·V/.test(n))wt('Q·K·V 가중치 (layer 1)',wl(1),160*M+E);
+ else if(/출력/.test(n))wt('W_O (layer 1)',wl(1)+160*M+E,128*M);
+ else wt('FFN 가중치 (layer 1)',wl(1)+288*M+E,1344*M+E);
+ let h=T.map(q=>`<tr>${q.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('');for(let k=T.length;k<4;k++)h+='<tr><td colspan="4"></td></tr>';
+ if($('ar').dataset.h!==h){$('ar').innerHTML=h;$('ar').dataset.h=h}
+ const cr=$('clip');if(cr){const q=trace.x0+(o.g+o.x)*trace.cw;cr.setAttribute('width',Math.max(0,q-trace.x0+1));$('cur').setAttribute('transform',`translate(${q},0)`)}
+}
+// address against time: bottom panel weights, middle prompt KV, top generated-token KV (magnified)
+function trace(){
+ const v=$('tr'),W=v.clientWidth;if(!W||!ST.length)return;const x0=W>600?92:62,cw=(W-x0-2)/8;trace.x0=x0;trace.cw=cw;
+ const w=[210,374],p=[112,200],t=[24,102],xs=(g,f)=>x0+(g+f)*cw;
+ const Y=(b,f)=>b[1]-f*(b[1]-b[0]);let q='';
+ const ln=(g,b,a,z,c,f0=0,f1=1,sw=2.5)=>q+=`<line x1="${xs(g,f0+.03)}" x2="${xs(g,f1-.03)}" y1="${Y(b,a)}" y2="${Y(b,z)}" stroke="var(--${c})" stroke-width="${sw}"/>`;
+ ln(0,w,0,1,'wr');for(let g=1;g<5;g++)ln(g,w,.015,1,'rd');
+ ln(1,p,0,1,'wr');for(let g=2;g<5;g++)ln(g,p,0,1,'rd');
+ const rows=4;for(let d=1;d<=3;d++){ln(d+1,t,(d-1)/rows,d/rows,'wr');for(let k=1;k<d;k++)ln(d+1,t,(k-1)/rows,k/rows,'rd')}
+ q+=`<g stroke-dasharray="4 4">`;ln(5,w,.015,1,'rd');ln(5,p,0,1,'rd');q+='</g>';
+ for(let k=0;k<3;k++)ln(5,t,k/rows,(k+1)/rows,'rd');ln(5,t,3/rows,1,'wr');
+ const cutP=.72;ln(6,p,0,1,'rd',0,cutP);ln(6,t,0,1,'rd',cutP-.06,1);ln(7,p,0,1,'wr',0,cutP);ln(7,t,0,1,'wr',cutP-.06,1);
+ const nm=W>600?['모델 적재','Prefill','Decode 1','Decode 2','Decode 3','반복','KV 저장','KV 복원']:['적재','Pre','D1','D2','D3','반복','저장','복원'];
+ const bg=[[t,'생성 토큰','KV (확대)'],[p,'프롬프트','KV'],[w,'가중치','']].map(([b,a,z])=>`<rect x="${x0}" y="${b[0]-3}" width="${W-x0}" height="${b[1]-b[0]+6}" fill="var(--soft)"/><text class="t" x="0" y="${(b[0]+b[1])/2}">${a}</text><text x="0" y="${(b[0]+b[1])/2+17}">${W>600?z:z.slice(0,2)}</text>`).join('');
+ v.innerHTML=`<defs><clipPath id="cp0"><rect id="clip" x="${x0}" y="0" width="0" height="400"/></clipPath></defs>${bg}${nm.map((a,i)=>`<text x="${xs(i,.5)}" y="395" text-anchor="middle">${a}</text>${i?`<line x1="${xs(i,0)}" x2="${xs(i,0)}" y1="20" y2="380" stroke="var(--line)"/>`:''}`).join('')}<text x="${x0}" y="13">주소 높음</text><g opacity=".22">${q}</g><g clip-path="url(#cp0)">${q}</g><line id="cur" x1="0" x2="0" y1="20" y2="380" stroke="var(--ink)" stroke-width="1.5"/>`;
+}
+const ops=x=>[['HBM read','R'],['HBM write','W'],['SSD read','R'],['SSD write','W']].map((o,i)=>x.a[i]?`<span class="${o[1]}">${o[0]} ${fmt(x.a[i])}</span>`:'').join('');
+function totals(){const f=Math.min(1,S.t/(dur()*.75));for(let k=0;k<4;k++){let q=0;for(let i=0;i<S.i;i++)q+=ST[i].a[k];put('t'+k,fmt(q+f*ST[S.i].a[k]))}addr(f)}
+function enter(){
+ const x=ST[S.i],q=GR[x.g],[hr,hw,sr,sw]=x.a;
+ put('g',`${q.n} (전체 ${S.i+1} / ${ST.length}단계)`);put('nm',x.n);$('op').innerHTML=ops(x);
+ const io=(r,w)=>`${r?'<span class="R">Read <u>→</u></span>':''}${w?'<span class="W"><u>←</u> Write</span>':''}`;
+ $('q1').innerHTML=x.x==='save'?'<span class="W"><u>←</u> KV 저장</span>':sr?`<span class="R">${x.x==='load'?'적재':'KV 복원'} <u>→</u></span>`:'';
+ $('q2').innerHTML=sr||sw?'':io(hr,hw);
+ const kv=x.kv,fill=(e,h)=>$(e).querySelector('i').style.height=h+'%';
+ fill('sw',100);fill('hw',x.w?100:0);fill('hk',kv/8192*100);fill('sk',x.ssd/8192*100);
+ put('hwt','131 GiB');put('hkt',kv?`${N(kv)}토큰, ${fmt(kv*TK)}`:'비어 있음');put('skt',x.ssd?`${N(x.ssd)}토큰, ${fmt(x.ssd*TK)}`:'비어 있음');
+ put('cpt',x.c);put('cps',x.c==='대기'?'칩으로 가는 데이터 없음':x.d);
+ const W=/[wb]/.test(x.x)&&x.x!=='save'&&!sr&&!sw,k=x.x==='k'||x.x==='b';
+ set($('sw'),'r',x.x==='load');set($('hw'),'w',x.x==='load');set($('hw'),'r',W);
+ set($('hk'),'r',(k||x.x==='save')&&hr);set($('hk'),'w',(k&&!hr)||x.x==='rest');set($('sk'),'w',x.x==='save');set($('sk'),'r',x.x==='rest');
+ rt.querySelectorAll('.cs button').forEach((e,i)=>{set(e,'on',i===S.i);set(e,'past',i<S.i)});
+ [...$('wi').children].forEach((e,i)=>set(e,'on',i===x.g));
+ const b=$('wi').querySelector('button.on').getBoundingClientRect(),v=$('wv').getBoundingClientRect();
+ if(b.left<v.left+20||b.right>v.right-20)$('wv').scrollLeft+=b.left-v.left-v.width/3;
+ put('tg',q.n+'의 read와 write');
+ const cell=(p,q,c)=>[['HBM',p],['SSD',q]].filter(o=>o[1]).map(o=>`<div class="${c}">${o[0]} ${fmt(o[1])}</div>`).join('')||'<span class="note">0</span>';
+ $('rows').innerHTML=ST.slice(q.from,q.to).map((y,j)=>`<tr class="${q.from+j===S.i?'on':''}"><td>${y.n}</td><td>${y.d}</td><td>${cell(y.a[0],y.a[2],'R')}</td><td>${cell(y.a[1],y.a[3],'W')}</td></tr>`).join('');
+ put('play',S.run?'일시정지':'재생');$('p1').disabled=$('p10').disabled=!S.i;$('n1').disabled=$('n10').disabled=last();
+ totals();fly(x);
+}
+function fly(x){
+ $('fly').textContent='';if(calm||!$('st').offsetWidth)return;
+ const o=$('st').getBoundingClientRect(),mid=i=>{const r=$(i).getBoundingClientRect();return[r.left-o.left+r.width/2,r.top-o.top+r.height/2]},cs=getComputedStyle(document.documentElement),R=cs.getPropertyValue('--rd'),W=cs.getPropertyValue('--wr');
+ const go=(a,b,bytes,c1,c2)=>{const A=mid(a),B=mid(b),n=Math.max(2,Math.round((Math.log2(bytes)-10)*2)),wide=innerWidth>620;
+  for(let k=0;k<n;k++){const e=document.createElement('i'),s=(k%5-2)*11,p=(q)=>wide?`translate(${q[0]}px,${q[1]+s}px)`:`translate(${q[0]+s}px,${q[1]}px)`;$('fly').append(e);
+   e.animate([{transform:p(A),opacity:0,background:c1},{opacity:1,offset:.1},{background:c1,offset:.45},{background:c2,offset:.55},{opacity:1,offset:.88},{transform:p(B),opacity:0,background:c2}],{duration:950/S.v,delay:k*1000/n/S.v,easing:'ease-in-out',fill:'backwards'})}};
+ const[hr,hw,sr,sw]=x.a;
+ if(x.x==='load')go('sw','hw',sr,R,W);else if(x.x==='rest')go('sk','hk',sr,R,W);else if(x.x==='save')go('hk','sk',hr,R,W);
+ else if(x.x==='b'){go('hw','cp',hr,R,R);go('hk','cp',hr/8,R,R);go('cp','hk',hw,W,W)}
+ else if(x.x==='k')hr?go('hk','cp',hr,R,R):go('cp','hk',hw,W,W);
+ else go('hw','cp',hr,R,R);
+}
+const move=d=>{S.run=false;S.i=Math.max(0,Math.min(ST.length-1,S.i+d));S.t=dur();enter()};
+const reset=()=>{S.i=S.t=0;enter()};
+$('p10').onclick=()=>move(-10);$('p1').onclick=()=>move(-1);$('n1').onclick=()=>move(1);$('n10').onclick=()=>move(10);
+$('play').onclick=()=>{S.run=!S.run;if(S.run&&last())reset();else put('play',S.run?'일시정지':'재생')};
+$('again').onclick=()=>{S.run=!calm;reset()};
+$('spd').onchange=e=>S.v=+e.target.value;$('pl').onchange=e=>{S.P=+e.target.value;build();trace();enter()};
+$('wi').onclick=e=>{const b=e.target.closest('button');if(b)move(b.dataset.i-S.i)};
+const KEY={ArrowLeft:-1,ArrowRight:1,PageUp:-10,PageDown:10};let ptr=false;
+addEventListener('pointerdown',()=>ptr=true,true);rt.addEventListener('change',e=>{if(ptr)e.target.blur()},true);
+addEventListener('keydown',e=>{ptr=false;if(!act())return;const d=KEY[e.key];if(!d||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.composedPath()[0].closest?.('select'))return;e.preventDefault();if(d>0?!last():S.i)move(d)});
+let lt=0;const tick=n=>{const dt=Math.min(100,n-lt);lt=n;if(act()&&S.run){S.t+=dt*S.v;if(S.t>=dur()){if(last()){S.run=false;put('play','재생')}else{S.i++;S.t=0;enter()}}else totals()}requestAnimationFrame(tick)};
+const boot=d=>{if(d?.S)Object.assign(S,d.S);$('spd').value=S.v;$('pl').value=S.P;build();trace();enter();new ResizeObserver(()=>{trace();totals()}).observe($('ad'));new MutationObserver(()=>totals()).observe(document.documentElement,{attributes:true});requestAnimationFrame(t=>{lt=t;tick(t)})};
+return{boot,snap:()=>({S}),show(){trace();enter()}};
+};
+const by=i=>document.getElementById(i),TAB={block:'kv',detail:'kv',flow:'rw',address:'rw'},P={};let cur='block';
+for(const [k,make] of [['kv',kvPanel],['rw',rwPanel]]){
+ const h=by('panel-'+k),t=h.querySelector('template');
+ if(!h.shadowRoot&&t)h.attachShadow({mode:'open'}).append(t.content);
+ P[k]=make(h.shadowRoot,()=>TAB[cur]===k);
+}
+const show=()=>{
+ const n=location.hash.slice(1),moved=n!==cur;cur=TAB[n]?n:'block';
+ for(const k of ['kv','rw']){const h=by('panel-'+k);h.hidden=TAB[cur]!==k;if(!h.hidden)h.dataset.v=cur}
+ for(const a of by('tabs').children)a.hash==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(moved)scrollTo(0,0);P[TAB[cur]].show();
+};
+const boot=d=>{P.kv.boot(d?.kv);P.rw.boot(d?.rw);show();addEventListener('hashchange',show)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({kv:P.kv.snap(),rw:P.rw.snap()}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
