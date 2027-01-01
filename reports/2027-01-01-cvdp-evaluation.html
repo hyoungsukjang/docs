@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVDP 평가: RTL 설계·검증 AI의 점수를 읽는 법</title>
+<meta name="description" content="NVIDIA CVDP 벤치마크의 구성, 채점 방식, 2026년 결과, 점수의 신뢰도와 평가 절차를 정리한 10쪽 리포트">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#14171f,#eef0f4);--mut:light-dark(#555c69,#a7aebb);--line:light-dark(#cfd4dc,#3a404c);--soft:light-dark(#f0f2f5,#1c2028);--link:light-dark(#0a5cff,#6ea5ff);
+--a:light-dark(#0a5cff,#4b8ef5);--b:light-dark(#d94800,#e8692a);--c:light-dark(#00a37a,#00a888);--d:light-dark(#c2367e,#e24d8b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:820px;margin:0 auto;padding:28px 20px 72px}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1{margin:22px 0 8px;font-size:clamp(30px,5.6vw,45px);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:60px 0 16px;padding-top:14px;border-top:2px solid var(--ink);font-size:clamp(23px,3.4vw,28px);line-height:1.3;letter-spacing:-.01em}
+h3{margin:30px 0 8px;font-size:19px;line-height:1.4}
+p{margin:0 0 1em}
+.nb{white-space:nowrap}.ib{display:inline-block}
+.back{margin:0;font-size:15px}
+.date{margin:0 0 20px;color:var(--mut);font-size:15px}
+.lead{font-size:19px;line-height:1.66}
+ol,ul{margin:0 0 1.1em;padding-left:1.35em}li{margin:0 0 .55em}li::marker{font-weight:600}
+.toc{columns:2;column-gap:32px;margin:0 0 8px;padding:14px 0 6px 1.5em;border-top:1px solid var(--line);font-size:15.5px}
+.toc li{break-inside:avoid;margin-bottom:.3em}.toc a{color:inherit}
+small{font-size:13.5px}
+code{font:.92em/1.5 ui-monospace,"SF Mono",Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{margin:0 0 1.2em;padding:14px 16px;background:var(--soft);border-left:3px solid var(--ink);overflow-x:auto;font:13.5px/1.6 ui-monospace,"SF Mono",Consolas,monospace;white-space:pre}
+pre code{background:none;padding:0;font:inherit}
+.note{font-size:14.5px;line-height:1.6;color:var(--mut)}
+/* tables */
+.tw{position:relative;overflow-x:auto;margin:22px 0 26px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+.cap{margin:24px 0 10px;font-weight:600;font-size:16px;line-height:1.45}.cap+.tw{margin-top:0}
+th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:600;vertical-align:bottom}
+tbody th{font-weight:600}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g th{padding-top:14px;color:var(--mut);font-weight:600}
+tfoot td,tfoot th{border-bottom:2px solid var(--ink);font-weight:600}
+.heat{min-width:760px;font-size:14px}.heat thead th{border-bottom:1px solid var(--line);font-size:13px;line-height:1.35;padding-right:6px}.heat thead tr+tr th{border-top:0;border-bottom:1px solid var(--ink)}
+.heat .h{background:color-mix(in srgb,var(--a) calc(var(--v)*.8%),var(--bg));text-align:center;font-variant-numeric:tabular-nums;padding:8px 4px;box-shadow:inset 0 0 0 1px var(--bg)}
+.heat thead tr+tr th{white-space:nowrap}.heat thead th[rowspan]{border-bottom:1px solid var(--ink)}.heat td,.heat tbody th{vertical-align:middle;border-bottom:0}.heat tbody{border-bottom:1px solid var(--line)}.heat .n{padding-right:10px}.heat .s{font-weight:600;padding-right:14px}.heat tbody th{white-space:nowrap}
+/* figures */
+figure{margin:28px 0 34px}
+figcaption{margin-bottom:12px;font-weight:600;font-size:16px;line-height:1.45}
+.src{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.55}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0 0 8px;padding:0;font-size:14.5px}
+.key li{margin:0;display:flex;align-items:center;gap:7px}.key li::before{content:"";width:13px;height:13px;border-radius:3px;background:var(--k)}
+.key .ho::before,.key .fi::before{width:11px;height:11px;border-radius:50%}.key .ho::before{background:none;box-shadow:inset 0 0 0 2px var(--k)}
+.a{--k:var(--a)}.b{--k:var(--b)}.c{--k:var(--c)}.d{--k:var(--d)}
+.bars,.forest,.stack{border-top:1px solid var(--line)}
+.bar,.st{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.l{line-height:1.38;font-size:15px}.l b{font-weight:600}.l small{display:block;color:var(--mut);line-height:1.4}
+.t{display:flex;align-items:center;gap:8px}.t i{flex:none;height:16px;background:var(--k);border-radius:0 4px 4px 0}
+em{font-style:normal}.t em,.fr em{font-weight:600;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;gap:2px}.two .t i{height:13px}.two em{font-size:14px}.two .none{color:var(--mut);font-weight:400;line-height:13px}
+.bar:hover i,.sg i:hover{filter:brightness(1.12)}
+.fr{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.fr em{min-width:44px;text-align:right}
+.fp{position:relative;height:22px}.fp i{position:absolute;top:10px;height:2px;background:var(--mut)}
+.fp u{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 2px var(--bg)}
+.fp:not(.db)::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;width:1px;background:var(--ink)}
+.on .fp i,.on .fp u{background:var(--a)}.on .fp .o{background:var(--bg);box-shadow:inset 0 0 0 2px var(--a),0 0 0 2px var(--bg)}
+.ax{border-bottom:0}.ax .fp::before{display:none}.ax .fp span{position:absolute;white-space:nowrap;transform:translateX(-50%);color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.sg{display:flex;gap:2px}.sg i{height:28px;border-radius:4px;background:var(--k);color:#fff;font:600 14px/28px "IBM Plex Sans KR",sans-serif;padding-left:8px;min-width:8px;overflow:visible}
+details{margin-top:8px;font-size:14.5px}summary{cursor:pointer;color:var(--mut);width:max-content;padding:4px 0}details .tw{margin:6px 0 0}details table{min-width:560px;font-size:14px}
+/* flow and timeline */
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr .8fr;gap:22px;list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{position:relative;margin:0;padding:10px 12px 12px;border:1.5px solid var(--ink);border-radius:6px;font-size:14.5px;line-height:1.45}
+.flow b{display:block;font-size:15.5px}.flow li+li::before{content:"";position:absolute;left:-17px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
+.flow .hid{border-style:dashed;background:var(--soft)}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:0;list-style:none;margin:0;padding:0}
+.tl li{position:relative;margin:0;padding:16px 10px 0 0;border-top:2px solid var(--ink);font-size:14px;line-height:1.45}
+.tl li::before{content:"";position:absolute;left:0;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.tl time{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+/* check matrix */
+.mx{min-width:560px;text-align:center}.mx td,.mx thead th{text-align:center;padding:7px 2px;font-variant-numeric:tabular-nums}.mx th:first-child{text-align:left;white-space:nowrap;padding-right:12px}
+.y::before,.x::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.y::before{background:var(--a)}.x::before{box-shadow:inset 0 0 0 1.5px var(--line)}
+.mx .val th,.mx .val td{border-top:1px solid var(--ink)}.mx .bad{background:var(--b);color:#fff;font-weight:600;border-left:2px solid var(--bg);border-right:2px solid var(--bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ref{font-size:14.5px;line-height:1.55}.ref li{margin-bottom:.35em}
+#tip{position:fixed;z-index:9;max-width:300px;padding:8px 11px;border-radius:5px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;pointer-events:none}
+@media(max-width:680px){
+ body{font-size:16.5px}main{padding:20px 16px 56px}.lead{font-size:17.5px}h2{margin-top:48px}
+ .toc{columns:1}
+ .bar,.st{grid-template-columns:1fr;padding:9px 0}
+ .fr{grid-template-columns:1fr auto;padding:9px 0}.fr .l{grid-column:1/-1}
+ .flow{grid-template-columns:1fr;gap:20px}.flow li+li::before{left:50%;top:-16px;margin:0 0 0 -6px;border:6px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+ .fp:not(.db)::before{top:0;bottom:-9px}
+ table{font-size:14.5px}th,td{padding-right:10px}.num{font-size:13.5px}.num th{white-space:normal}.num th,.num td{padding-right:8px}.num tbody th{min-width:4.6em}
+ .heat th:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+ .sk thead{display:none}.sk,.sk tbody{display:block}.sk tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.sk tr:first-child{border-top:2px solid var(--ink)}
+ .sk tbody th,.sk td{display:flex;gap:10px;padding:2px 0;border:0;text-align:left;white-space:normal}.sk tbody th{display:block;font-size:15.5px}.sk td::before{content:attr(data-l);flex:none;width:7.6em;color:var(--mut)}
+ .mx{min-width:0;font-size:13px}.mx td,.mx thead th{padding:7px 0}.mx th:first-child{white-space:normal;width:7.4em;padding-right:4px;line-height:1.35}.y::before,.x::before{width:10px;height:10px}.mx .bad{border-left-width:1px;border-right-width:1px}
+ .tl{grid-template-columns:1fr}.tl li{padding:0 0 14px 20px;border-top:0;border-left:2px solid var(--ink)}.tl li::before{left:-6px;top:6px}.tl time{display:inline;margin-right:8px}
+}
+@page{size:A4;margin:14mm 16mm 15mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt "IBM Plex Sans KR",sans-serif;color:#555c69}}
+@media print{
+ :root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:11pt;line-height:1.58}main{max-width:none;padding:0}
+ .back,details,#tip{display:none}
+ h1{margin-top:0;font-size:25pt}.lead{font-size:12pt;line-height:1.58}
+ h2{margin:18pt 0 8pt;padding-top:7pt;font-size:16pt}h3{margin:11pt 0 4pt;font-size:12pt}h2,h3,.cap,figcaption{break-after:avoid}
+ p{margin-bottom:.7em;orphans:3;widows:3}li{margin-bottom:.3em}ol,ul{margin-bottom:.7em}
+ .tw{overflow:visible;margin:9pt 0 11pt}table{font-size:9.6pt;line-height:1.42}.cap{margin:9pt 0 5pt;font-size:10.4pt}th,td{padding-top:3.6pt;padding-bottom:3.6pt}tr{break-inside:avoid}table{break-inside:avoid}
+ .heat,.mx{min-width:0}.heat{font-size:9pt}.heat thead th{font-size:8.2pt;padding-right:3pt}.heat .h{padding-top:2.6pt;padding-bottom:2.6pt}.g th{padding-top:6pt}
+ figure{margin:10pt 0 12pt;break-inside:avoid}figcaption{font-size:10.4pt;margin-bottom:5pt}.src{font-size:9pt;margin-top:5pt}small{font-size:8.8pt}
+ .bar,.st{grid-template-columns:72mm 1fr;padding:3pt 0}.fr{grid-template-columns:72mm 1fr auto;padding:2.4pt 0}.l,.t em,.fr em{font-size:9.8pt}.t i{height:11pt}.two .t i{height:8.5pt}.key{font-size:9.4pt;margin-bottom:4pt}.sg i{height:17pt;font-size:9.4pt;line-height:17pt}
+ .fp{height:15pt}.fp i{top:7pt}.fp u{top:4pt}
+ .flow{gap:16pt}.flow li{font-size:9.2pt;padding:5pt 7pt}.flow b{font-size:10pt}.flow li+li::before{left:-14pt}.tl li{font-size:9pt;padding-top:9pt}
+ pre{font-size:8.4pt;line-height:1.5;padding:6pt 9pt;white-space:pre-wrap;break-inside:avoid}.note,.ref{font-size:9.4pt;line-height:1.48}.toc{font-size:10pt;padding-top:6pt;break-inside:avoid}
+ a{color:inherit;text-decoration-color:#9aa2af}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="index.html">리포트 목록</a></p>
+<h1>CVDP 평가: <span class="ib">RTL <span class="nb">설계·검증</span> AI의 점수를 읽는 법</span></h1>
+<p class="date"><time datetime="2027-01-01">2027-01-01</time></p>
+<p class="lead">CVDP(Comprehensive Verilog Design Problems)는 NVIDIA가 2025년 6월 공개한 RTL 설계·검증 벤치마크다. 반도체 업계 연합 <a href="https://si2.org/llm-benchmarking-coalition/">Si2</a>가 공개 리더보드의 바탕으로 삼으면서 이 분야의 기준 시험이 됐다. 이 리포트는 CVDP가 무엇을 어떻게 채점하는지, 점수가 어디까지 왔는지, 그 점수를 어떤 결정에 써도 되는지를 정리한다.</p>
+
+<h2 id="sum">핵심 결론</h2>
+<ol>
+<li><b>CVDP 점수는 하나가 아니다.</b> 조건에 따라 공개 최고점이 23%에서 100%까지 벌어진다(그림 1). 데이터 버전, 상용 도구 문제 포함 여부, 시도 방식, 채점 결과를 돌려받는지, 반복 횟수를 모르면 두 점수를 비교할 수 없다.</li>
+<li><b>공개 도구로 채점하는 RTL 문제는 최상위 모델을 가르지 못한다.</b> 한 번에 답하는 방식의 최고점이 1년 남짓에 43%에서 65%로 올랐고, 문제 오류를 고친 판에서는 Claude Opus 5.5가 91~99%, Kimi K3.1 Pro가 90~97%를 받았다.</li>
+<li><b>검증 코드 작성은 아직 빈칸이다.</b> stimulus, checker, assertion 문제 271개는 Cadence Xcelium이 있어야 채점된다. 한 번에 답하는 방식의 공개 최고점은 23%이고, 리더보드 상위 세 모델은 이 부분을 재지 않았다.</li>
+<li><b>점수를 크게 올린 것은 agent의 기교보다 좋은 테스트의 피드백이다.</b> 채점 결과를 돌려주며 반복하면 80~100%까지 오른다. 결과를 숨기면 lint, 자체 검증, 지식 팩을 더해도 효과가 검출되지 않았다.</li>
+<li><b>CVDP는 입장 시험으로 쓰고, 최종 모델은 사내 문제로 고른다.</b> 사내 문제가 100개면 9점, 300개면 5점 차이까지 구분할 수 있다. 문제를 넣기 전에 채점기부터 검증해야 한다.</li>
+</ol>
+
+<figure id="f1">
+<figcaption>그림 1. 모두 'CVDP 점수'로 발표된 값이다. 조건이 바뀌면 최고점도 바뀐다</figcaption>
+<ul class="key"><li class="a">한 번에 답하기</li><li class="b">agent가 도구를 쓰며 풀기</li></ul>
+<div class="bars"><div class="bar" tabindex="0" data-t="DeepSeek v4 Pro: 43.8/187. 5회 평균, v1.1.0, 리더보드"><span class="l"><b>상용 도구로 채점하는 검증 코드 작성</b><small>DeepSeek v4 Pro, 187문제, 2026-07</small></span><span class="t"><i class="a" style="width:19.67%"></i><em>23.4%</em></span></div><div class="bar" tabindex="0" data-t="Claude 3.7 Sonnet: 5회 평균, v1.0, 상용 도구 문제 포함"><span class="l"><b>출시 논문의 전체 평균</b><small>Claude 3.7 Sonnet, 494문제, 2025-06</small></span><span class="t"><i class="a" style="width:28.19%"></i><em>33.6%</em></span></div><div class="bar" tabindex="0" data-t="GPT-5.6 Sol: 196/302, 1회 실행, v1.1.0, 리더보드"><span class="l"><b>공개 도구로 채점하는 RTL 문제</b><small>GPT-5.6 Sol, 302문제, 2026-07</small></span><span class="t"><i class="a" style="width:54.52%"></i><em>64.9%</em></span></div><div class="bar" tabindex="0" data-t="Claude Opus 4.8 + Claude Code: 53/75, 1회 실행, v1.1.0, 리더보드"><span class="l"><b>실제 저장소의 버그 수정 중심(heavy)</b><small>Claude Opus 4.8, 75문제, 2026-07</small></span><span class="t"><i class="b" style="width:59.36%"></i><em>70.7%</em></span></div><div class="bar" tabindex="0" data-t="Claude Opus 5.5 + Claude Code: 63/86, 1회 실행, Lynskey 재현 연구"><span class="l"><b>공개 도구로 채점하는 agentic 문제</b><small>Claude Opus 5.5, 86문제, 2026-10</small></span><span class="t"><i class="b" style="width:61.54%"></i><em>73.3%</em></span></div><div class="bar" tabindex="0" data-t="Claude Opus 5.5 + Claude Code: 3회 중 2회 이상 합격, ChipAgents 교정판"><span class="l"><b>문제 오류를 고친 뒤 다시 채점</b><small>Claude Opus 5.5, 302문제, 2026-11</small></span><span class="t"><i class="b" style="width:76.44%"></i><em>91%</em></span></div><div class="bar" tabindex="0" data-t="HORIZON + GPT-5.3: 카테고리마다 최대 82회 반복"><span class="l"><b>채점 결과를 보며 맞을 때까지 반복</b><small>GPT-5.3, 9개 카테고리, 2026-06</small></span><span class="t"><i class="b" style="width:84.00%"></i><em>100%</em></span></div></div><details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>조건</th><th>모델과 규모</th><th>점수</th><th>근거</th></tr></thead><tbody><tr><td>상용 도구로 채점하는 검증 코드 작성</td><td>DeepSeek v4 Pro, 187문제, 2026-07</td><td>23.4%</td><td>DeepSeek v4 Pro: 43.8/187. 5회 평균, v1.1.0, 리더보드</td></tr><tr><td>출시 논문의 전체 평균</td><td>Claude 3.7 Sonnet, 494문제, 2025-06</td><td>33.6%</td><td>Claude 3.7 Sonnet: 5회 평균, v1.0, 상용 도구 문제 포함</td></tr><tr><td>공개 도구로 채점하는 RTL 문제</td><td>GPT-5.6 Sol, 302문제, 2026-07</td><td>64.9%</td><td>GPT-5.6 Sol: 196/302, 1회 실행, v1.1.0, 리더보드</td></tr><tr><td>실제 저장소의 버그 수정 중심(heavy)</td><td>Claude Opus 4.8, 75문제, 2026-07</td><td>70.7%</td><td>Claude Opus 4.8 + Claude Code: 53/75, 1회 실행, v1.1.0, 리더보드</td></tr><tr><td>공개 도구로 채점하는 agentic 문제</td><td>Claude Opus 5.5, 86문제, 2026-10</td><td>73.3%</td><td>Claude Opus 5.5 + Claude Code: 63/86, 1회 실행, Lynskey 재현 연구</td></tr><tr><td>문제 오류를 고친 뒤 다시 채점</td><td>Claude Opus 5.5, 302문제, 2026-11</td><td>91%</td><td>Claude Opus 5.5 + Claude Code: 3회 중 2회 이상 합격, ChipAgents 교정판</td></tr><tr><td>채점 결과를 보며 맞을 때까지 반복</td><td>GPT-5.3, 9개 카테고리, 2026-06</td><td>100%</td><td>HORIZON + GPT-5.3: 카테고리마다 최대 82회 반복</td></tr></tbody></table></div></details>
+<p class="src">각 조건에서 확인한 공개 최고점. 위에서부터 <a href="https://github.com/si2org/lbc-bench.github.io/blob/main/data/leaderboards.json">LBC-bench</a>, <a href="https://arxiv.org/abs/2506.14074">출시 논문</a>, LBC-bench, LBC-bench, <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/claude_code_ladder.md">Lynskey 재현 연구</a>, <a href="https://chipagents.ai/research/open-rtl-benchmarks">ChipAgents</a>, <a href="https://arxiv.org/abs/2606.28279">HORIZON</a>. 조건이 다르므로 모델 순위로 읽으면 안 된다.</p>
+</figure>
+
+<ol class="toc">
+<li><a href="#s1">무엇을 재는 시험인가</a></li>
+<li><a href="#s2">한 문제가 채점되는 과정</a></li>
+<li><a href="#s3">같은 이름, 네 가지 시험</a></li>
+<li><a href="#s4">출발점: 2025년 6월의 기준선</a></li>
+<li><a href="#s5">현재 위치: 2026년 리더보드</a></li>
+<li><a href="#s6">무엇이 점수를 올리나</a></li>
+<li><a href="#s7">외부 감사가 찾은 문제 오류</a></li>
+<li><a href="#s8">예제를 직접 채점해 본 결과</a></li>
+<li><a href="#s9">평가 실행 절차와 비용</a></li>
+<li><a href="#s10">활용 제안</a></li>
+</ol>
+
+<h2 id="s1">1. 무엇을 재는 시험인가</h2>
+<p>먼저 나온 VerilogEval과 RTLLM은 작은 모듈을 새로 짜는 문제가 중심이고 점수가 이미 상한에 가깝다. 2026년 초 한 연구는 VerilogEval 156문제에서 <a href="https://arxiv.org/abs/2604.19856">96~99%</a>를 기록했다. CVDP는 범위를 실무 쪽으로 넓혔다. 코드 완성과 수정, 모듈 재사용, 디버깅, 검증 코드 작성, 문서 이해까지 13개 카테고리의 문제를 현업 엔지니어가 썼다. 초안 1,313개 가운데 40%를 품질 검사로 걸러 내고 <a href="https://arxiv.org/abs/2506.14074">783개</a>로 출발했다.</p>
+<figure id="f2">
+<figcaption>그림 2. CVDP의 변천</figcaption>
+<ol class="tl">
+<li><time datetime="2025-06">2025-06</time>논문과 v1.0 공개, 783문제</li>
+<li><time datetime="2025-08">2025-08</time>Si2가 LLM Benchmarking Coalition 출범</li>
+<li><time datetime="2026-05">2026-05</time>v1.1.0. heavy 100문제 추가, 도구 버전 고정</li>
+<li><time datetime="2026-07">2026-07</time>LBC-bench 리더보드 발표</li>
+<li><time datetime="2026-11">2026-11</time>ChipAgents의 오류 감사와 교정판</li>
+<li><time datetime="2026-12">2026-12</time>실행기 v1.2.2. 데이터는 v1.1.0 유지</li>
+</ol>
+</figure>
+<p>현재 판인 v1.1.0은 파일 7개, <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/m4/coverage.md">872문제</a>다. heavy는 공개 저장소 <a href="https://si2.org/summary-and-key-improvements-in-cvdp1-1-0/">40여 곳</a>의 코드를 통째로 주고 푸는 문제로, agent만 대상으로 한다.</p>
+<p class="cap">표 1. v1.1.0의 문제 구성</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">카테고리</th><th scope="col">하는 일</th><th scope="col" class="n">공개 도구</th><th scope="col" class="n">상용 도구</th></tr></thead>
+<tbody>
+<tr><th scope="row">cid002 코드 완성</th><td>비어 있는 RTL을 채운다</td><td class="n">94</td><td class="n">0</td></tr>
+<tr><th scope="row">cid003 명세에서 RTL</th><td>자연어 명세로 모듈을 새로 짠다</td><td class="n">118</td><td class="n">4</td></tr>
+<tr><th scope="row">cid004 코드 수정</th><td>기존 RTL에 기능을 더하거나 바꾼다</td><td class="n">86</td><td class="n">1</td></tr>
+<tr><th scope="row">cid005 모듈 재사용</th><td>주어진 모듈을 엮어 상위 모듈을 만든다</td><td class="n">29</td><td class="n">3</td></tr>
+<tr><th scope="row">cid007 코드 개선</th><td>lint 경고를 없애거나 면적·성능을 개선한다</td><td class="n">40</td><td class="n">0</td></tr>
+<tr><th scope="row">cid016 버그 수정</th><td>실패하는 RTL을 고친다. heavy가 57개</td><td class="n">102</td><td class="n">1</td></tr>
+<tr><th scope="row">cid012~014 검증 코드 작성</th><td>stimulus 91개, checker 78개, assertion 102개</td><td class="n">0</td><td class="n">271</td></tr>
+<tr><th scope="row">cid006·008·009·010 코드 이해</th><td>RTL과 명세의 대응, testbench와 계획의 대응, 질의응답</td><td class="n">123</td><td class="n">0</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">합계 872</th><td></td><td class="n">592</td><td class="n">280</td></tr></tfoot>
+</table></div>
+<p>눈여겨볼 곳은 오른쪽 열이다. 코드 생성 749문제 중 280문제(37%)는 Cadence Xcelium이 있어야 채점되고, 검증 코드 작성 271문제는 전부 여기에 속한다. 라이선스가 없는 연구팀의 CVDP 점수에는 검증 능력이 빠져 있다.</p>
+
+<h2 id="s2">2. 한 문제가 채점되는 과정</h2>
+<figure id="f3">
+<figcaption>그림 3. 모델은 채점기를 볼 수 없고, 채점기는 결과 파일만 본다</figcaption>
+<ol class="flow">
+<li><b>문제</b>프롬프트와 문맥 파일(명세, 기존 RTL)</li>
+<li><b>응답</b>모델 또는 agent가 코드를 쓴다</li>
+<li><b>결과 파일</b>RTL, testbench, assertion</li>
+<li class="hid"><b>채점기(숨김)</b>Docker에서 컴파일하고 cocotb 테스트를 실행한다</li>
+<li><b>판정</b>합격 또는 불합격</li>
+</ol>
+</figure>
+<p>LFSR 문제를 예로 들면, 프롬프트는 8-bit LFSR의 다항식과 인터페이스를 설명하고 RTL 파일 하나를 요구한다. 채점기는 이 파일을 컴파일하고 임의의 seed 세 개를 넣어 첫 이동값과 255 주기를 확인한다. 검사 하나라도 실패하면 불합격이고 부분 점수는 없다. 합격 기준은 카테고리마다 다르다.</p>
+<p class="cap">표 2. 카테고리별 채점 방법</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">유형</th><th scope="col">도구</th><th scope="col">합격 기준</th></tr></thead>
+<tbody>
+<tr><th scope="row">RTL 작성, 수정, 디버깅</th><td>Icarus Verilog, cocotb</td><td>숨긴 테스트를 모두 통과</td></tr>
+<tr><th scope="row">코드 개선</th><td>Verilator, Yosys</td><td>lint 또는 합성 결과가 목표를 만족</td></tr>
+<tr><th scope="row">stimulus 생성</th><td>Xcelium</td><td>목표 coverage 달성(공개 예제는 90%)</td></tr>
+<tr><th scope="row">checker 생성</th><td>Xcelium</td><td>사람이 심어 둔 버그를 잡아냄</td></tr>
+<tr><th scope="row">assertion 생성</th><td>Xcelium</td><td>assertion coverage 달성(공개 예제는 100%)</td></tr>
+<tr><th scope="row">코드 이해</th><td>BLEU, LLM judge</td><td>합격선 없이 0~1점의 평균</td></tr>
+</tbody></table></div>
+<p>대표 지표는 pass@1이다. 문제마다 n번 시도해 c번 합격하면 c/n을 구하고 전체를 평균한다. pass@k는 k번 중 한 번이라도 합격할 확률로, <code>1 - C(n-c, k) / C(n, k)</code>로 계산한다. 이 식은 <a href="https://github.com/NVlabs/cvdp_benchmark/blob/main/CHANGELOG.md">실행기 v1.2.0</a>에서 바뀌었다. pass@1은 그대로지만 k가 2 이상인 값은 이전 버전의 결과와 섞어 비교하면 안 된다.</p>
+
+<h2 id="s3">3. 같은 이름, 네 가지 시험</h2>
+<p>점수를 읽을 때 가장 먼저 확인할 것은 모델이 무엇을 보고 풀었는가다.</p>
+<p class="cap">표 3. CVDP 점수를 만드는 네 가지 조건</p>
+<div class="tw"><table class="sk">
+<thead><tr><th scope="col">조건</th><th scope="col">모델이 받는 것</th><th scope="col">도구</th><th scope="col">채점 결과</th><th scope="col">공개 최고점</th></tr></thead>
+<tbody>
+<tr><th scope="row">A. 한 번에 답하기<br><small>non-agentic</small></th><td data-l="모델이 받는 것">프롬프트와 꼭 필요한 파일</td><td data-l="도구">없음</td><td data-l="채점 결과">못 봄</td><td data-l="공개 최고점">64.9% GPT-5.6 Sol, 302문제</td></tr>
+<tr><th scope="row">B. agentic</th><td data-l="모델이 받는 것">작은 작업 폴더</td><td data-l="도구">simulator, lint, 합성</td><td data-l="채점 결과">못 봄</td><td data-l="공개 최고점">73.3% Claude Opus 5.5, 86문제</td></tr>
+<tr><th scope="row">C. heavy</th><td data-l="모델이 받는 것">공개 저장소 전체</td><td data-l="도구">B와 같음</td><td data-l="채점 결과">못 봄</td><td data-l="공개 최고점">70.7% Claude Opus 4.8, 75문제</td></tr>
+<tr><th scope="row">D. 채점기 반복</th><td data-l="모델이 받는 것">A나 B의 문제</td><td data-l="도구">채점기 자체</td><td data-l="채점 결과">매번 봄</td><td data-l="공개 최고점">100% GPT-5.3, 9개 카테고리</td></tr>
+</tbody></table></div>
+<p>이름만 보면 틀리기 쉬운 곳이 둘 있다. 첫째, agentic 문제의 점수가 agent의 점수라는 보장이 없다. 출시 논문의 agentic 표와 리더보드의 GPT-5.6 Sol, Claude Fable 5는 agentic 문제를 한 번에 답하는 형식으로 바꿔 쟀다.</p>
+<p>둘째, 원본 문제로 90%를 넘긴 점수는 대개 D에서 나온다. NVIDIA의 <a href="https://arxiv.org/abs/2602.10218">ACE-RTL</a>은 문제마다 프로세스 다섯 개가 최대 30번씩 벤치마크의 채점기를 직접 돌려 보며 코드를 고치고, 다섯 번 중 한 번이라도 맞히면 푼 것으로 센다. 같은 회사의 <a href="https://arxiv.org/abs/2606.28279">HORIZON</a>은 GPT-5.3으로 9개 카테고리에서 100%에 도달했지만 카테고리마다 최대 82번 반복했고, 저자들도 설계 문제가 풀렸다는 증거는 아니라고 적었다. 같은 계열인 GPT-5.3 Codex가 한 번에 답하면 48%다.</p>
+<p>두 방식은 다른 질문에 답한다. A~C는 명세만 보고 맞는 설계를 만들 수 있는지를 잰다. D는 믿을 만한 testbench가 이미 있을 때 RTL을 거기에 맞출 수 있는지를 잰다. testbench가 있는 블록을 고치는 일이라면 D가 실무에 가깝다.</p>
+
+<h2 id="s4">4. 출발점: 2025년 6월의 기준선</h2>
+<p class="cap">표 4. 2025년 6월 출시 논문의 pass@1(%). 한 번에 답하기, 5회 평균</p>
+<div class="tw"><table class="heat"><thead><tr><th rowspan="2" scope="col">모델</th><th rowspan="2" scope="col" class="n">전체</th><th colspan="6" scope="colgroup">공개 도구로 채점하는 RTL 문제</th><th colspan="4" scope="colgroup">상용 도구가 필요한 검증 코드 작성</th></tr><tr><th scope="col">코드 완성</th><th scope="col">명세→RTL</th><th scope="col">코드 수정</th><th scope="col">코드 개선</th><th scope="col">버그 수정</th><th scope="col" class="n">묶음 평균</th><th scope="col">stimulus</th><th scope="col">checker</th><th scope="col">assertion</th><th scope="col" class="n">묶음 평균</th></tr></thead><tbody><tr><th scope="row">Claude 3.7 Sonnet</th><td class="n">34</td><td class="h" style="--v:34">34</td><td class="h" style="--v:48">48</td><td class="h" style="--v:45">45</td><td class="h" style="--v:44">44</td><td class="h" style="--v:53">53</td><td class="n s">43</td><td class="h" style="--v:25">25</td><td class="h" style="--v:6">6</td><td class="h" style="--v:19">19</td><td class="n s">18</td></tr><tr><th scope="row">Claude 3.7 (Thinking)</th><td class="n">33</td><td class="h" style="--v:35">35</td><td class="h" style="--v:44">44</td><td class="h" style="--v:44">44</td><td class="h" style="--v:45">45</td><td class="h" style="--v:51">51</td><td class="n s">42</td><td class="h" style="--v:24">24</td><td class="h" style="--v:7">7</td><td class="h" style="--v:23">23</td><td class="n s">19</td></tr><tr><th scope="row">GPT-4.1</th><td class="n">29</td><td class="h" style="--v:37">37</td><td class="h" style="--v:44">44</td><td class="h" style="--v:37">37</td><td class="h" style="--v:32">32</td><td class="h" style="--v:45">45</td><td class="n s">39</td><td class="h" style="--v:16">16</td><td class="h" style="--v:10">10</td><td class="h" style="--v:12">12</td><td class="n s">13</td></tr><tr><th scope="row">o4-mini</th><td class="n">29</td><td class="h" style="--v:35">35</td><td class="h" style="--v:47">47</td><td class="h" style="--v:44">44</td><td class="h" style="--v:27">27</td><td class="h" style="--v:43">43</td><td class="n s">40</td><td class="h" style="--v:13">13</td><td class="h" style="--v:11">11</td><td class="h" style="--v:10">10</td><td class="n s">11</td></tr><tr><th scope="row">Claude 3.5 Haiku</th><td class="n">24</td><td class="h" style="--v:28">28</td><td class="h" style="--v:40">40</td><td class="h" style="--v:32">32</td><td class="h" style="--v:28">28</td><td class="h" style="--v:31">31</td><td class="n s">32</td><td class="h" style="--v:16">16</td><td class="h" style="--v:3">3</td><td class="h" style="--v:11">11</td><td class="n s">11</td></tr><tr><th scope="row">Llama 3.1 405B</th><td class="n">23</td><td class="h" style="--v:24">24</td><td class="h" style="--v:31">31</td><td class="h" style="--v:36">36</td><td class="h" style="--v:20">20</td><td class="h" style="--v:32">32</td><td class="n s">28</td><td class="h" style="--v:21">21</td><td class="h" style="--v:5">5</td><td class="h" style="--v:13">13</td><td class="n s">14</td></tr></tbody></table></div>
+<p class="note">묶음 평균은 <a href="https://arxiv.org/abs/2506.14074">논문 표 2</a>의 카테고리 점수를 문제 수로 가중평균한 계산값이다. o1과 Llama 3.1 70B는 생략했다.</p>
+<p>출시 당시 최고점은 Claude 3.7 Sonnet의 34%였다. 이 숫자는 성격이 다른 두 묶음의 평균이다. 공개 도구로 채점하는 RTL 문제는 43%, 검증 코드 작성은 18%였다. 모델을 바꿀 때보다 카테고리를 바꿀 때 점수 차이가 훨씬 컸다. Claude 3.7 Sonnet 하나만 봐도 버그 수정 53%와 checker 생성 6%가 함께 나온다.</p>
+<p>그래서 공개 도구 302문제로 잰 요즘 점수는 34%가 아니라 43%와 비교해야 한다. 둘을 섞어 비교한 <a href="https://arxiv.org/abs/2604.19856">논문</a>도 있으니, 향상폭을 말하는 자료를 볼 때는 분모부터 확인하는 편이 안전하다.</p>
+
+<h2 id="s5">5. 현재 위치: 2026년 리더보드</h2>
+<p>공개 점수의 기준 자료는 Si2가 운영하는 <a href="https://lbc-bench.si2.org">LBC-bench</a>다. 공개 도구 문제의 상위 세 모델은 Gemini 3.1 Pro Preview 64.4%, GPT-5.6 Sol 62.9%, Claude Fable 5 61.9%다. 394문제를 한 번씩 푼 GPT-5.6 Sol의 95% 신뢰구간이 58~68%이므로 세 모델의 순서에는 의미가 없다.</p>
+<p>검증 쪽은 사정이 다르다. 두 묶음을 모두 잰 다섯 항목에서 상용 도구 문제의 점수는 16~31점 낮다(그림 4). 한 번에 답하는 방식의 검증 코드 작성 최고점은 2025년 6월 19%, 2026년 7월 23%로 거의 제자리이고, 상위 세 모델이 이 문제를 얼마나 푸는지는 알려지지 않았다. 검증용 모델을 고르는 데 필요한 숫자가 공개 자료에 없다.</p>
+<figure id="f4">
+<figcaption>그림 4. v1.1.0 코드 생성 리더보드 전체. 상위 세 모델에는 상용 도구 점수가 없다</figcaption>
+<ul class="key"><li class="a">공개 도구 문제</li><li class="b">상용 도구 문제(대부분 검증 코드 작성)</li></ul>
+<div class="bars"><div class="bar" tabindex="0" data-t="공개 도구 64.42%. 2026-05-10 등재, 상용 도구 미측정"><span class="l"><b>Gemini 3.1 Pro Preview</b><small>한 번에 답하기, 문제 수 미공개</small></span><span class="two"><span class="t"><i class="a" style="width:69.57%"></i><em>64.4%</em></span><span class="t"><em class="none">측정 안 함</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 248/394, 1회. 2026-07-26 등재, 상용 도구 미측정"><span class="l"><b>GPT-5.6 Sol</b><small>한 번에 답하기, 394문제</small></span><span class="two"><span class="t"><i class="a" style="width:67.98%"></i><em>62.9%</em></span><span class="t"><em class="none">측정 안 함</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 244/394, 1회. 2026-07-26 등재, 상용 도구 미측정"><span class="l"><b>Claude Fable 5</b><small>한 번에 답하기, 394문제</small></span><span class="two"><span class="t"><i class="a" style="width:66.88%"></i><em>61.9%</em></span><span class="t"><em class="none">측정 안 함</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 149/302, 상용 도구 43.8/187, 5회 평균"><span class="l"><b>DeepSeek v4 Pro</b><small>한 번에 답하기, 302 / 187문제</small></span><span class="two"><span class="t"><i class="a" style="width:53.29%"></i><em>49.3%</em></span><span class="t"><i class="b" style="width:25.29%"></i><em>23.4%</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 138.6/302, 상용 도구 37.4/187, 5회 평균"><span class="l"><b>Nemotron 3 Ultra</b><small>한 번에 답하기, 302 / 187문제</small></span><span class="two"><span class="t"><i class="a" style="width:49.56%"></i><em>45.9%</em></span><span class="t"><i class="b" style="width:21.60%"></i><em>20.0%</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 43.55%. 2026-05-10 등재, 상용 도구 미측정"><span class="l"><b>Gemini 3.1 Flash Lite Preview</b><small>한 번에 답하기, 문제 수 미공개</small></span><span class="two"><span class="t"><i class="a" style="width:47.03%"></i><em>43.6%</em></span><span class="t"><em class="none">측정 안 함</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 149/394, 상용 도구 55/255, 1회"><span class="l"><b>Claude Sonnet 4.6</b><small>Claude Code, 394 / 255문제</small></span><span class="two"><span class="t"><i class="a" style="width:40.84%"></i><em>37.8%</em></span><span class="t"><i class="b" style="width:23.29%"></i><em>21.6%</em></span></span></div><div class="bar" tabindex="0" data-t="공개 도구 111.8/302, 상용 도구 15/187, 5회 평균"><span class="l"><b>Qwen3.5 397B</b><small>한 번에 답하기, 302 / 187문제</small></span><span class="two"><span class="t"><i class="a" style="width:39.98%"></i><em>37.0%</em></span><span class="t"><i class="b" style="width:8.66%"></i><em>8.0%</em></span></span></div><div class="bar" tabindex="0" data-t="heavy 공개 도구 53/75, 상용 도구 10/25, 1회"><span class="l"><b>Claude Opus 4.8</b><small>Claude Code, heavy 75 / 25문제</small></span><span class="two"><span class="t"><i class="a" style="width:76.32%"></i><em>70.7%</em></span><span class="t"><i class="b" style="width:43.20%"></i><em>40.0%</em></span></span></div></div><details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>모델</th><th>방식과 문제 수</th><th>공개 도구</th><th>상용 도구</th><th>근거</th></tr></thead><tbody><tr><td>Gemini 3.1 Pro Preview</td><td>한 번에 답하기, 문제 수 미공개</td><td>64.4%</td><td>측정 안 함</td><td>공개 도구 64.42%. 2026-05-10 등재, 상용 도구 미측정</td></tr><tr><td>GPT-5.6 Sol</td><td>한 번에 답하기, 394문제</td><td>62.9%</td><td>측정 안 함</td><td>공개 도구 248/394, 1회. 2026-07-26 등재, 상용 도구 미측정</td></tr><tr><td>Claude Fable 5</td><td>한 번에 답하기, 394문제</td><td>61.9%</td><td>측정 안 함</td><td>공개 도구 244/394, 1회. 2026-07-26 등재, 상용 도구 미측정</td></tr><tr><td>DeepSeek v4 Pro</td><td>한 번에 답하기, 302 / 187문제</td><td>49.3%</td><td>23.4%</td><td>공개 도구 149/302, 상용 도구 43.8/187, 5회 평균</td></tr><tr><td>Nemotron 3 Ultra</td><td>한 번에 답하기, 302 / 187문제</td><td>45.9%</td><td>20.0%</td><td>공개 도구 138.6/302, 상용 도구 37.4/187, 5회 평균</td></tr><tr><td>Gemini 3.1 Flash Lite Preview</td><td>한 번에 답하기, 문제 수 미공개</td><td>43.6%</td><td>측정 안 함</td><td>공개 도구 43.55%. 2026-05-10 등재, 상용 도구 미측정</td></tr><tr><td>Claude Sonnet 4.6</td><td>Claude Code, 394 / 255문제</td><td>37.8%</td><td>21.6%</td><td>공개 도구 149/394, 상용 도구 55/255, 1회</td></tr><tr><td>Qwen3.5 397B</td><td>한 번에 답하기, 302 / 187문제</td><td>37.0%</td><td>8.0%</td><td>공개 도구 111.8/302, 상용 도구 15/187, 5회 평균</td></tr><tr><td>Claude Opus 4.8</td><td>Claude Code, heavy 75 / 25문제</td><td>70.7%</td><td>40.0%</td><td>heavy 공개 도구 53/75, 상용 도구 10/25, 1회</td></tr></tbody></table></div></details>
+<p class="src">마지막 줄만 heavy 문제다. 출처: <a href="https://github.com/si2org/lbc-bench.github.io/blob/main/data/leaderboards.json">LBC-bench 데이터</a>, 2026-11-06 기준.</p>
+</figure>
+<p>리더보드를 읽을 때 주의할 점이 셋 있다.</p>
+<ul>
+<li><b>버전이 바뀌면 점수도 바뀐다.</b> 한 대학 연구실이 잰 Gemini 3.1 Pro Preview는 v1.0.2에서 56.4%, v1.1.0에서 64.4%였다. 모델은 그대로인데 8점이 올랐다. 두 번 모두 같은 문제 묶음을 썼는지는 밝히지 않았다.</li>
+<li><b>agent를 붙였다고 늘 오르지 않는다.</b> Claude Sonnet 4.6은 한 번에 답하면 44.8%(v1.0.2), Claude Code로 풀면 302문제에서 33.4%(v1.1.0)였다. 당시 실행기는 문제를 agent용으로 바꿀 때 제출할 파일 이름을 알려 주지 않았고 <a href="https://github.com/NVlabs/cvdp_benchmark/blob/main/CHANGELOG.md">v1.2.0</a>에서야 고쳤다. 하락의 원인으로 의심되지만 확인된 것은 아니다.</li>
+<li><b>v1.1.0의 코드 생성 점수 9건은 모두 제출자가 잰 값이다.</b> Si2의 확인 표시가 붙은 것이 없고, 상용 도구까지 잰 5건은 모두 벤치마크를 만든 NVIDIA가 냈다. 코드 이해 1위인 Gemini 3.1 Pro Preview(81.3%)는 답을 평가한 judge도 자기 자신이었다.</li>
+</ul>
+<p>반대로 조건을 맞추면 점수는 잘 재현된다. Claude Sonnet 4.5의 공개 도구 점수는 Si2가 46.5%, <a href="https://arxiv.org/abs/2610.41225">중국과학원 연구팀</a>이 46.6%로 쟀다.</p>
+
+<h2 id="s6">6. 무엇이 점수를 올리나</h2>
+<h3>채점 결과를 볼 수 있을 때</h3>
+<p>채점기를 반복해서 돌려 볼 수 있으면 점수가 크게 뛴다. ACE-RTL 논문은 같은 전용 모델을 두 방식으로 쟀고, 반복할 때 24~44점이 높았다.</p>
+<p class="cap">표 5. 같은 모델이라도 채점기를 보며 반복하면 달라진다(다섯 번 중 한 번 이상 맞힌 문제의 비율)</p>
+<div class="tw"><table class="num">
+<thead><tr><th scope="col">카테고리</th><th scope="col" class="n">Claude 4 Sonnet, 한 번에</th><th scope="col" class="n">ACE-RTL 모델, 한 번에</th><th scope="col" class="n">ACE-RTL 모델, 채점기 반복</th><th scope="col" class="n">반복 효과</th></tr></thead>
+<tbody>
+<tr><th scope="row">코드 완성</th><td class="n">39.4%</td><td class="n">40.4%</td><td class="n">80.9%</td><td class="n">+40.4점</td></tr>
+<tr><th scope="row">명세에서 RTL</th><td class="n">51.3%</td><td class="n">52.6%</td><td class="n">96.2%</td><td class="n">+43.6점</td></tr>
+<tr><th scope="row">코드 수정</th><td class="n">49.1%</td><td class="n">67.3%</td><td class="n">90.9%</td><td class="n">+23.6점</td></tr>
+<tr><th scope="row">버그 수정</th><td class="n">54.3%</td><td class="n">57.1%</td><td class="n">91.4%</td><td class="n">+34.3점</td></tr>
+</tbody></table></div>
+<p>NVIDIA는 이 방식에 공개 모델 <a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-leads-open-models-on-accuracy-and-efficiency-in-agentic-rtl-coding/">Nemotron 3 Ultra</a>를 넣어 검증 코드 작성까지 포함한 9개 카테고리 평균 97.1%를 발표했다. 다만 이 글은 반복 중에 본 피드백이 채점기의 것인지 밝히지 않았다.</p>
+<h3>채점 결과를 숨겼을 때</h3>
+<p>한 <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent">공개 재현 연구</a>는 채점기를 숨긴 채 장치를 하나씩 바꿔 가며 쟀다. 효과가 가장 큰 것은 모델 교체였고, agent 프로그램을 <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/m3b/confirm_result.md">Deep Agents</a>로 바꾼 효과가 뒤를 이었다. 나머지는 0과 구분되지 않았다.</p>
+<figure id="f5">
+<figcaption>그림 5. 채점기를 숨긴 조건에서 각 장치가 pass@1을 바꾼 폭(점)</figcaption>
+<div class="forest"><div class="fr on" tabindex="0" data-t="모델 교체: +11.2점, 구간 +2.7 ~ +20.2점. gpt-6-luna에서 Claude Opus 5.5로"><span class="l"><b>모델 교체</b><small>gpt-6-luna에서 Claude Opus 5.5로</small></span><span class="fp" style="--z:26.67%"><i style="left:35.67%;width:58.33%"></i><u style="left:64.00%"></u></span><em>+11.2</em></div><div class="fr on" tabindex="0" data-t="agent 프로그램을 Deep Agents로: +4.7점, 구간 +1.0 ~ +8.5점. LangGraph와 비교, 사전 등록한 확인 실험"><span class="l"><b>agent 프로그램을 Deep Agents로</b><small>LangGraph와 비교, 사전 등록한 확인 실험</small></span><span class="fp" style="--z:26.67%"><i style="left:30.00%;width:25.00%"></i><u style="left:42.33%"></u></span><em>+4.7</em></div><div class="fr" tabindex="0" data-t="turn 한도 2배: +3.8점, 구간 -1.1 ~ +9.2점. 10회에서 20회로"><span class="l"><b>turn 한도 2배</b><small>10회에서 20회로</small></span><span class="fp" style="--z:26.67%"><i style="left:23.00%;width:34.33%"></i><u style="left:39.33%"></u></span><em>+3.8</em></div><div class="fr" tabindex="0" data-t="lint 사용: +1.6점, 구간 -3.3 ~ +6.5점. 끈 경우와 비교"><span class="l"><b>lint 사용</b><small>끈 경우와 비교</small></span><span class="fp" style="--z:26.67%"><i style="left:15.67%;width:32.67%"></i><u style="left:32.00%"></u></span><em>+1.6</em></div><div class="fr" tabindex="0" data-t="agent 프로그램을 Claude Code로: +1.2점, 구간 -7.0 ~ +9.3점. LangGraph와 비교, 둘 다 Opus 5.5"><span class="l"><b>agent 프로그램을 Claude Code로</b><small>LangGraph와 비교, 둘 다 Opus 5.5</small></span><span class="fp" style="--z:26.67%"><i style="left:3.33%;width:54.33%"></i><u style="left:30.67%"></u></span><em>+1.2</em></div><div class="fr" tabindex="0" data-t="설계 지식 팩 추가: +1.0점, 구간 -2.7 ~ +4.7점. RTL 설계 지침 15종"><span class="l"><b>설계 지식 팩 추가</b><small>RTL 설계 지침 15종</small></span><span class="fp" style="--z:26.67%"><i style="left:17.67%;width:24.67%"></i><u style="left:30.00%"></u></span><em>+1.0</em></div><div class="fr" tabindex="0" data-t="제출 전 mutation 검사: +0.8점, 구간 -3.9 ~ +5.8점. 자기 testbench의 검출력 확인"><span class="l"><b>제출 전 mutation 검사</b><small>자기 testbench의 검출력 확인</small></span><span class="fp" style="--z:26.67%"><i style="left:13.67%;width:32.33%"></i><u style="left:29.33%"></u></span><em>+0.8</em></div><div class="fr" tabindex="0" data-t="제출 전 자체 검증 강제: -1.9점, 구간 -6.6 ~ +2.3점. 자기 testbench를 통과해야 제출"><span class="l"><b>제출 전 자체 검증 강제</b><small>자기 testbench를 통과해야 제출</small></span><span class="fp" style="--z:26.67%"><i style="left:4.67%;width:29.67%"></i><u style="left:20.33%"></u></span><em>-1.9</em></div><div class="fr ax" aria-hidden="true"><span class="l"></span><span class="fp"><span style="left:10.00%">-5</span><span style="left:26.67%">0</span><span style="left:43.33%">+5</span><span style="left:60.00%">+10</span><span style="left:76.67%">+15</span><span style="left:93.33%">+20</span></span><em></em></div></div><details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>바꾼 것</th><th>내용</th><th>효과(점)</th><th>구간(점)</th></tr></thead><tbody><tr><td>모델 교체</td><td>gpt-6-luna에서 Claude Opus 5.5로</td><td>+11.2</td><td>+2.7 ~ +20.2</td></tr><tr><td>agent 프로그램을 Deep Agents로</td><td>LangGraph와 비교, 사전 등록한 확인 실험</td><td>+4.7</td><td>+1.0 ~ +8.5</td></tr><tr><td>turn 한도 2배</td><td>10회에서 20회로</td><td>+3.8</td><td>-1.1 ~ +9.2</td></tr><tr><td>lint 사용</td><td>끈 경우와 비교</td><td>+1.6</td><td>-3.3 ~ +6.5</td></tr><tr><td>agent 프로그램을 Claude Code로</td><td>LangGraph와 비교, 둘 다 Opus 5.5</td><td>+1.2</td><td>-7.0 ~ +9.3</td></tr><tr><td>설계 지식 팩 추가</td><td>RTL 설계 지침 15종</td><td>+1.0</td><td>-2.7 ~ +4.7</td></tr><tr><td>제출 전 mutation 검사</td><td>자기 testbench의 검출력 확인</td><td>+0.8</td><td>-3.9 ~ +5.8</td></tr><tr><td>제출 전 자체 검증 강제</td><td>자기 testbench를 통과해야 제출</td><td>-1.9</td><td>-6.6 ~ +2.3</td></tr></tbody></table></div></details>
+<p class="src">점은 추정값, 선은 95% 구간(마지막 줄은 97.5%). 파란색은 구간이 0을 벗어난 것. agentic 86~92문제, 지식 팩만 별도 100문제. lint는 끈 실험의 부호를 뒤집었다. 출처: <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/M3_report.md">M3</a>, <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/M3d_report.md">M3d</a>, <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/M3e_report.md">M3e</a> 등 연구 보고서.</p>
+</figure>
+<p>자기 testbench를 통과해야만 제출하게 했더니(마지막 줄) 점수는 그대로인데 실패의 모양이 바뀌었다. 자기 testbench는 통과하고 숨긴 테스트에서 떨어진 실패가 16건에서 48건으로 늘었다. agent가 만든 testbench는 숨긴 테스트보다 덜 본다는 뜻이다. 다른 실행 10회의 실패 400건을 공개 기록으로 다시 세어 보니 27%는 포트 이름이나 빌드 방식이 숨긴 테스트와 맞지 않은 경우였다.</p>
+<p>두 결과를 합치면 투자 순서가 나온다. 명세와 testbench의 품질, 모델 선택, agent 장치 순이다.</p>
+<p>사내망에 둘 작은 모델이 필요하다면 도구 사용을 학습한 모델이 후보다. 32B 크기의 <a href="https://arxiv.org/abs/2610.41225">RTL-Interact</a>는 302문제에서 48.7%로, 학습을 이끈 671B DeepSeek-V3.2(46.7%)를 넘고 Claude Sonnet 4.5(51.5%)에 근접했다. 세 모델 모두 도구를 쓴 점수다.</p>
+
+<h2 id="s7">7. 외부 감사가 찾은 문제 오류</h2>
+<p><a href="https://chipagents.ai/research/open-rtl-benchmarks">ChipAgents</a>는 2026년 11월, CVDP 공개 도구 469문제를 포함한 다섯 벤치마크 653문제를 감사했다. 명세, 정답, 테스트를 각각 수학적 모델(Lean 4)로 옮겨 서로 맞는지 증명하게 하고 전문가가 수정안을 검토했다. CVDP에서 고칠 것이 없던 문제는 3~7%뿐이었다.</p>
+<figure id="f6">
+<figcaption>그림 6. CVDP 문제의 93% 이상이 명세나 테스트를 고쳐야 했다</figcaption>
+<ul class="key"><li class="c">고칠 것 없음</li><li class="b">테스트가 약함</li><li class="a">명세가 빠뜨림</li><li class="d">둘 다</li></ul><div class="stack"><div class="st"><span class="l"><b>한 번에 답하기용</b><small>302문제, 고칠 것 없음 4%</small></span><span class="sg"><i class="c" style="flex:4" tabindex="0" data-t="한 번에 답하기용: 고칠 것 없음 4%"></i><i class="b" style="flex:40" tabindex="0" data-t="한 번에 답하기용: 테스트가 약함 40%">40%</i><i class="a" style="flex:22" tabindex="0" data-t="한 번에 답하기용: 명세가 빠뜨림 22%">22%</i><i class="d" style="flex:34" tabindex="0" data-t="한 번에 답하기용: 둘 다 34%">34%</i></span></div><div class="st"><span class="l"><b>agentic</b><small>92문제, 고칠 것 없음 3%</small></span><span class="sg"><i class="c" style="flex:3" tabindex="0" data-t="agentic: 고칠 것 없음 3%"></i><i class="b" style="flex:33" tabindex="0" data-t="agentic: 테스트가 약함 33%">33%</i><i class="a" style="flex:22" tabindex="0" data-t="agentic: 명세가 빠뜨림 22%">22%</i><i class="d" style="flex:42" tabindex="0" data-t="agentic: 둘 다 42%">42%</i></span></div><div class="st"><span class="l"><b>heavy</b><small>75문제, 고칠 것 없음 7%</small></span><span class="sg"><i class="c" style="flex:7" tabindex="0" data-t="heavy: 고칠 것 없음 7%">7%</i><i class="b" style="flex:33" tabindex="0" data-t="heavy: 테스트가 약함 33%">33%</i><i class="a" style="flex:29" tabindex="0" data-t="heavy: 명세가 빠뜨림 29%">29%</i><i class="d" style="flex:31" tabindex="0" data-t="heavy: 둘 다 31%">31%</i></span></div></div><details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>문제 묶음</th><th>문제 수</th><th>고칠 것 없음</th><th>테스트가 약함</th><th>명세가 빠뜨림</th><th>둘 다</th></tr></thead><tbody><tr><td>한 번에 답하기용</td><td>302문제</td><td>4%</td><td>40%</td><td>22%</td><td>34%</td></tr><tr><td>agentic</td><td>92문제</td><td>3%</td><td>33%</td><td>22%</td><td>42%</td></tr><tr><td>heavy</td><td>75문제</td><td>7%</td><td>33%</td><td>29%</td><td>31%</td></tr></tbody></table></div></details>
+<p class="src">테스트가 약함: 틀린 설계를 걸러 내지 못한다. 명세가 빠뜨림: 명세에 없는 것을 테스트가 요구한다. 출처: ChipAgents.</p>
+</figure>
+<figure id="f7">
+<figcaption>그림 7. 오류를 고치자 모든 모델의 점수가 올랐다(다섯 벤치마크 653문제 합산)</figcaption>
+<ul class="key"><li class="a ho">원본</li><li class="a fi">교정판</li></ul>
+<div class="forest"><div class="fr on" tabindex="0" data-t="Claude Opus 5.5: 원본 76.7%, 교정판 95.6% (+18.9점)"><span class="l"><b>Claude Opus 5.5</b><small>Claude Code</small></span><span class="fp db"><i style="left:53.40%;width:37.80%"></i><u class="o" style="left:53.40%"></u><u style="left:91.20%"></u></span><em>77 → 96%</em></div><div class="fr on" tabindex="0" data-t="Kimi K3.1 Pro: 원본 68.6%, 교정판 91.7% (+23.1점)"><span class="l"><b>Kimi K3.1 Pro</b><small>OpenCode</small></span><span class="fp db"><i style="left:37.20%;width:46.20%"></i><u class="o" style="left:37.20%"></u><u style="left:83.40%"></u></span><em>69 → 92%</em></div><div class="fr on" tabindex="0" data-t="Claude Haiku 5.5: 원본 62.9%, 교정판 84.8% (+21.9점)"><span class="l"><b>Claude Haiku 5.5</b><small>Claude Code</small></span><span class="fp db"><i style="left:25.80%;width:43.80%"></i><u class="o" style="left:25.80%"></u><u style="left:69.60%"></u></span><em>63 → 85%</em></div><div class="fr on" tabindex="0" data-t="Nemotron 3.5 Super VL: 원본 53.8%, 교정판 67.5% (+13.7점)"><span class="l"><b>Nemotron 3.5 Super VL</b><small>OpenCode</small></span><span class="fp db"><i style="left:7.60%;width:27.40%"></i><u class="o" style="left:7.60%"></u><u style="left:35.00%"></u></span><em>54 → 68%</em></div></div><details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>모델</th><th>agent 프로그램</th><th>원본</th><th>교정판</th><th>차이</th></tr></thead><tbody><tr><td>Claude Opus 5.5</td><td>Claude Code</td><td>76.7%</td><td>95.6%</td><td>+18.9점</td></tr><tr><td>Kimi K3.1 Pro</td><td>OpenCode</td><td>68.6%</td><td>91.7%</td><td>+23.1점</td></tr><tr><td>Claude Haiku 5.5</td><td>Claude Code</td><td>62.9%</td><td>84.8%</td><td>+21.9점</td></tr><tr><td>Nemotron 3.5 Super VL</td><td>OpenCode</td><td>53.8%</td><td>67.5%</td><td>+13.7점</td></tr></tbody></table></div></details>
+<p class="src">세 번 시도해 두 번 이상 합격한 문제의 비율. 축은 50~100%. 출처: ChipAgents.</p>
+</figure>
+<p>한 번에 답하기용 302문제에서 Claude Opus 5.5는 70%에서 91%가 됐다. 모델이 못 푼 것이 아니라, 명세에 없는 것을 요구받아 떨어진 문제가 많았다는 뜻이다. 모델 사이의 차이도 줄어 Opus 5.5와 Kimi K3.1 Pro의 격차는 54문제에서 26문제가 됐다.</p>
+<p>다른 팀의 분석도 같은 방향이다. 재현 연구에서 Claude 네 모델이 모두 실패한 <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/unsolved_analysis.md">12문제</a>를 뜯어 보니 7개는 명세에 없는 값이나 파일 이름을 테스트가 요구했다. <code>traffic_light_controller_0001</code>은 타이머 기본값이 10과 20이어야 합격하는데 프롬프트에는 그 값이 없다. 이 7개를 빼면 Opus 5.5의 점수는 73.3%에서 79.7%가 된다.</p>
+<p>감안할 점이 셋 있다. 첫째, ChipAgents는 chip 설계 agent를 파는 회사이고, 통과하면 안 될 설계가 통과할 수 있으면 약한 테스트로 세므로 기준이 엄격하다. 둘째, NVIDIA가 학습 데이터 오염을 막으려고 정답 설계를 공개하지 않아 제3자가 테스트 품질을 <a href="https://arxiv.org/abs/2608.12635">독립적으로 재기 어렵다</a>. 셋째, 그런데도 오염 의심은 남는다. 명세에 없는 것을 요구하는 160문제(다섯 벤치마크 합산)에서 Opus 5.5는 75개를 맞혔다.</p>
+
+<h2 id="s8">8. 예제를 직접 채점해 본 결과</h2>
+<p>이 리포트를 쓰면서 정답이 함께 공개된 <a href="https://github.com/NVlabs/cvdp_benchmark">예제</a> 두 건을 공식 이미지와 같은 버전(Icarus Verilog 13.0, cocotb 2.0.1)으로 채점해 봤다. 두 예제는 v1.0.1에서 <a href="https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset/blob/main/CHANGELOG">빠져</a> 지금의 채점 세트에 없다. 아래 비율을 CVDP 전체로 넓혀 해석하지 말고 7절의 오류가 어떤 모습인지 보여 주는 사례로 읽어야 한다.</p>
+<ul>
+<li><b>틀린 설계가 합격한다.</b> 8-bit 고정 우선순위 arbiter의 정답 코드에 오류를 하나씩 심어 변형 58개를 만들었다. 모두 정답과 다르게 동작하지만 37개(64%)가 합격했다. 출력 <code>grant_index</code>를 아예 3으로 고정한 설계도 합격이다. 11단계 중 8단계에서 틀린 값을 내는데도 그렇다(그림 8).</li>
+<li><b>명세대로 만들면 불합격한다.</b> 명세의 포트 표에는 reset이 동기식(synchronous)이라고 적혀 있다. 그런데 정답 코드의 reset만 동기식으로 바꾸면 불합격이다. 테스트가 비동기식으로 짠 정답 코드에 맞춰져 있다.</li>
+<li><b>채점할 때마다 판정이 바뀐다.</b> LFSR의 변형 33개를 여섯 번씩 채점하니 16개가 합격과 불합격을 오갔다. 시험 입력의 seed를 고정하지 않았기 때문이다.</li>
+</ul>
+<figure id="f8">
+<figcaption>그림 8. arbiter 채점기가 실제로 확인하는 것. 주황색은 틀렸는데 아무도 보지 않은 값이다</figcaption>
+<div class="tw"><table class="mx"><thead><tr><th scope="col">테스트 단계</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th><th scope="col">11</th></tr></thead><tbody><tr><th scope="row">grant 검사</th><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td><td class="y"><span class="sr">검사함</span></td></tr><tr><th scope="row">valid 검사</th><td class="y"><span class="sr">검사함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="y"><span class="sr">검사함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="y"><span class="sr">검사함</span></td></tr><tr><th scope="row">grant_index 검사</th><td class="y"><span class="sr">검사함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td><td class="x"><span class="sr">검사 안 함</span></td></tr><tr class="val"><th scope="row">정답의 grant_index</th><td>3</td><td>3</td><td>4</td><td>0</td><td>0</td><td>1</td><td>2</td><td>5</td><td>4</td><td>3</td><td>0</td></tr><tr><th scope="row">3으로 고정한 설계</th><td>3</td><td>3</td><td class=bad>3</td><td class=bad>3</td><td class=bad>3</td><td class=bad>3</td><td class=bad>3</td><td class=bad>3</td><td class=bad>3</td><td>3</td><td class=bad>3</td></tr></tbody></table></div>
+<p class="src"><code>cvdp_agentic_fixed_arbiter_0001</code>의 검사 11곳을 실측. 파란 점은 검사함, 빈 점은 검사하지 않음.</p>
+</figure>
+<p>모델 쪽의 흔들림도 더해진다. 같은 모델을 같은 설정으로 두 번 돌리면 92문제 중 <a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent/blob/main/docs/reports/M2_report.md">8~12문제</a>의 판정이 바뀌었다. 두 모델의 판정이 문제의 20%에서 갈린다고 보면, 문제 수에 따라 구분할 수 있는 최소 차이는 표 6과 같다. agentic 92문제만으로는 9점보다 작은 차이를 판단할 수 없다.</p>
+<p class="cap">표 6. 한 번씩 풀었을 때 95% 수준에서 구분되는 최소 점수 차이(계산값)</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">문제 수</th><th scope="col" class="n">75<br><small>heavy</small></th><th scope="col" class="n">92<br><small>agentic</small></th><th scope="col" class="n">302<br><small>한 번에</small></th><th scope="col" class="n">394<br><small>두 묶음 합</small></th><th scope="col" class="n">469<br><small>공개 도구 전체</small></th></tr></thead>
+<tbody><tr><th scope="row">최소 차이</th><td class="n">10.1점</td><td class="n">9.1점</td><td class="n">5.0점</td><td class="n">4.4점</td><td class="n">4.0점</td></tr></tbody>
+</table></div>
+
+<h2 id="s9">9. 평가 실행 절차와 비용</h2>
+<ol>
+<li><b>판을 고정한다.</b> 데이터셋, 실행기 commit, Docker 이미지 버전을 기록한다. 실행기 v1.2.0에서 프롬프트와 pass@k 계산이 바뀌었으므로 이전 결과와 섞지 않는다.</li>
+<li><b>채점기부터 시험한다.</b> 정답이 딸린 예제는 100%, 아무것도 고치지 않는 agent는 0%가 나와야 한다.</li>
+<li><b>반복 횟수와 한도를 정한다.</b> 한 번에 답하기는 5회, agent는 3회 이상을 권한다. Si2는 agent <a href="https://github.com/si2org/lbc-bench.github.io/blob/main/README_CONTRIBUTOR.md">1회</a>도 받지만 판정이 10% 안팎 흔들린다. 기본 600초인 agent 제한 시간은 1,800초로 늘리고 인터넷 검색은 막는다.</li>
+<li><b>공개 도구와 상용 도구를 나누어 보고한다.</b> 외부로 내보낼 수 없는 모델은 프롬프트를 파일로 꺼내(<code>local_export</code>) 사내에서 추론한 뒤 응답을 넣어(<code>local_import</code>) 채점한다.</li>
+<li><b>원본과 교정판을 함께 낸다.</b> 교정판은 ChipAgents가 Hugging Face에 공개했다. 원본은 다른 자료와 비교할 때, 교정판은 모델을 판단할 때 쓴다.</li>
+<li><b>실패를 분류한다.</b> 이름 불일치, 빌드 실패, 기능 오류를 나누면 모델 탓인지 문제 탓인지 보인다.</li>
+</ol>
+<pre><code># 준비: 실행기, 채점용 이미지, 데이터셋
+git clone https://github.com/NVlabs/cvdp_benchmark &amp;&amp; cd cvdp_benchmark
+docker build -f docker/Dockerfile.sim -t nvidia/cvdp-sim:v1.0.0 .
+pip install -r requirements.txt &amp;&amp; cp .env.example .env
+hf download nvidia/cvdp-benchmark-dataset --repo-type dataset --local-dir data
+
+# 한 번에 답하기: 302문제 x 5회 (OpenAI가 아닌 모델은 -c로 연결 코드를 지정)
+python run_samples.py -l -m MODEL -n 5 -k 1 -p work_single \
+  -f data/cvdp_v1.1.0_nonagentic_code_generation_no_commercial.jsonl
+
+# agent: 92문제 x 3회
+DOCKER_TIMEOUT_AGENT=1800 python run_samples.py -l -g AGENT_IMAGE -n 3 -k 1 \
+  -p work_agent -f data/cvdp_v1.1.0_agentic_code_generation_no_commercial.jsonl</code></pre>
+<p class="cap">표 7. 공개된 단가로 어림한 모델 사용료</p>
+<div class="tw"><table class="sk">
+<thead><tr><th scope="col">실행</th><th scope="col" class="n">규모</th><th scope="col">문제당 단가</th><th scope="col" class="n">예상 비용</th></tr></thead>
+<tbody>
+<tr><th scope="row">한 번에 답하기</th><td data-l="규모" class="n">302문제 x 5회</td><td data-l="문제당 단가">$0.05(Claude Sonnet 4.5)~$0.21(Claude Fable 5)</td><td data-l="예상 비용" class="n">$79~$317</td></tr>
+<tr><th scope="row">agent</th><td data-l="규모" class="n">92문제 x 3회</td><td data-l="문제당 단가">$0.006(gpt-6-luna)~$0.26(Claude Opus 5.5)</td><td data-l="예상 비용" class="n">$2~$71</td></tr>
+<tr><th scope="row">채점기 반복</th><td data-l="규모" class="n">9개 카테고리</td><td data-l="문제당 단가">HORIZON은 2억 390만 token 사용</td><td data-l="예상 비용" class="n">공개 안 됨</td></tr>
+<tr><th scope="row">상용 도구 문제</th><td data-l="규모" class="n">280문제</td><td data-l="문제당 단가">Xcelium 라이선스 별도</td><td data-l="예상 비용" class="n">공개 안 됨</td></tr>
+</tbody></table></div>
+<p>시간은 짧다. 재현 연구는 agentic 92문제를 네 개씩 병렬로 돌려 28~56분에 끝냈다. 실제로는 조건을 맞추고 실패를 판독하는 사람의 시간이 더 들 것으로 본다.</p>
+
+<h2 id="s10">10. 활용 제안</h2>
+<p class="cap">표 8. 결정에 따라 볼 점수가 다르다</p>
+<div class="tw"><table class="sk">
+<thead><tr><th scope="col">결정</th><th scope="col">볼 점수</th><th scope="col">보지 말 것</th></tr></thead>
+<tbody>
+<tr><th scope="row">RTL 초안·수정용 모델 1차 선별</th><td data-l="볼 점수">교정판 302문제 pass@1, 5회</td><td data-l="보지 말 것">5점 이내의 순위</td></tr>
+<tr><th scope="row">사내망용 중소형 모델 선정</th><td data-l="볼 점수">교정판 점수. 작은 모델끼리는 아직 구분된다(302문제에서 Claude Haiku 5.5 77%, Nemotron 3.5 Super VL 62%)</td><td data-l="보지 말 것">최상위 모델끼리의 비교 결과</td></tr>
+<tr><th scope="row">디버깅 agent 도입</th><td data-l="볼 점수">heavy 75문제(56개가 버그 수정), 3회 이상</td><td data-l="보지 말 것">한 번 실행한 결과</td></tr>
+<tr><th scope="row">검증 자동화 도입</th><td data-l="볼 점수">상용 도구 280문제를 Xcelium으로 직접 측정</td><td data-l="보지 말 것">공개 도구 점수에서 미루어 짐작한 값</td></tr>
+<tr><th scope="row">testbench가 있는 블록의 자동 수정</th><td data-l="볼 점수">채점기 반복 방식의 합격률과 반복 횟수</td><td data-l="보지 말 것">pass@1</td></tr>
+<tr><th scope="row">signoff 단계 축소</th><td data-l="볼 점수">없음</td><td data-l="보지 말 것">모든 CVDP 점수</td></tr>
+</tbody></table></div>
+<p>CVDP가 재지 못하는 영역은 다른 벤치마크로 채운다. UVM 검증은 <a href="https://arxiv.org/abs/2611.25066">DVBench</a>(95과제, 최고 50.5%), RTL에서 layout까지의 흐름은 <a href="https://arxiv.org/abs/2612.20526">SiliconBench</a>(94과제, 최고 84.0%), 아날로그를 포함한 설계 전반은 <a href="https://arxiv.org/abs/2612.44003">AgentEDA-Bench</a>(140과제, 최고 83.6%)가 잰다. 남은 여지가 가장 큰 쪽은 역시 검증이다.</p>
+<h3>사내 평가 세트 만들기</h3>
+<p>HBM base die나 SSD controller처럼 회사마다 규칙이 다른 블록은 공개 벤치마크로 대신할 수 없다. CVDP의 실행기는 Apache 2.0이라 문제 형식과 채점 구조를 그대로 쓸 수 있다. 이미 tape-out한 블록의 버그 수정 이력을 heavy 형식으로 옮기는 것이 가장 빠르다. 단, 7~8절의 실패를 막으려면 채점기가 다음 조건부터 통과해야 한다.</p>
+<ol>
+<li>손대지 않은 코드는 불합격, 정답은 합격이다.</li>
+<li>오류를 하나씩 심은 변형의 90% 이상이 불합격이다. 8절의 arbiter 예제는 36%였다.</li>
+<li>동작이 같고 구현이 다른 설계 세 가지 이상이 합격이다.</li>
+<li>같은 설계를 열 번 채점해 판정이 모두 같다.</li>
+<li>테스트가 쓰는 포트, 파일 이름, 기본값, 지연이 모두 명세에 있다.</li>
+</ol>
+<p class="note">90%, 세 가지, 열 번은 제안값이다. 첫 30문제를 만들며 조정한다.</p>
+<h3>실행 순서</h3>
+<ol>
+<li>교정판 공개 도구 문제로 후보 모델 3~4개를 돌려 하한을 정한다.</li>
+<li>상용 도구 280문제를 Xcelium으로 직접 잰다. 최상위 모델의 공개 점수가 없는 부분이라 얻는 것이 가장 많다.</li>
+<li>사내 버그 이력으로 100문제를 만들어 최종 후보 둘을 비교한다. 9점 안쪽이면 비용과 보안 조건으로 정한다.</li>
+</ol>
+
+<h2 id="limit">한계</h2>
+<ul>
+<li>2027년 1월 1일까지 Claude Opus 5.6, GPT-6.3 Astra, GPT-Ada의 CVDP 점수는 찾지 못했다. 여기서 말한 최고점은 그 이전 모델 기준이다.</li>
+<li>출처마다 모델 설정과 반복 횟수가 달라 모델 순위표로 쓸 수 없다. 가중평균, 신뢰구간, 최소 차이는 공개된 값으로 직접 계산했다.</li>
+<li>직접 채점은 예제 두 건을 Docker 없이 같은 도구 버전으로 실행한 결과다.</li>
+<li>이 리포트는 Claude Opus 5.6이 작성했다. Claude의 점수는 모두 Anthropic 밖에서 잰 값이고, ACE-RTL, HORIZON, Nemotron 3 Ultra의 점수는 벤치마크를 만든 NVIDIA가 자기 기술을 잰 값이다.</li>
+</ul>
+
+<h2 id="ref">참고 자료</h2>
+<ul class="ref">
+<li><a href="https://arxiv.org/abs/2506.14074">Comprehensive Verilog Design Problems</a>, NVIDIA, arXiv 2506.14074. <a href="https://github.com/NVlabs/cvdp_benchmark">실행기 v1.2.2</a>, <a href="https://github.com/NVlabs/cvdp_benchmark/blob/main/CHANGELOG.md">변경 이력</a>, <a href="https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset">데이터셋 v1.1.0</a></li>
+<li><a href="https://lbc-bench.si2.org">LBC-bench 리더보드</a>와 <a href="https://github.com/si2org/lbc-bench.github.io/blob/main/data/leaderboards.json">원본 데이터</a>(2026-11-06 기준), <a href="https://si2.org/summary-and-key-improvements-in-cvdp1-1-0/">v1.1.0 설명</a>, Si2</li>
+<li><a href="https://chipagents.ai/research/open-rtl-benchmarks">The Current Open RTL Benchmarks Are Finished</a>, ChipAgents, 2026-11</li>
+<li><a href="https://github.com/BrendanJamesLynskey/CVDP_RTL_Agent">CVDP RTL Agent</a>, Brendan James Lynskey, 2026-10~11(본문의 '재현 연구')</li>
+<li><a href="https://arxiv.org/abs/2602.10218">ACE-RTL</a>, arXiv 2602.10218. <a href="https://arxiv.org/abs/2606.28279">HORIZON</a>, arXiv 2606.28279. <a href="https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-leads-open-models-on-accuracy-and-efficiency-in-agentic-rtl-coding/">Nemotron 3 Ultra와 ACE-RTL</a>, NVIDIA 기술 블로그</li>
+<li><a href="https://arxiv.org/abs/2610.41225">RTL-Interact</a>, arXiv 2610.41225. <a href="https://arxiv.org/abs/2604.19856">ChipCraftBrain</a>, arXiv 2604.19856. <a href="https://arxiv.org/abs/2608.12635">GateTruth</a>, arXiv 2608.12635</li>
+<li><a href="https://arxiv.org/abs/2611.25066">DVBench</a>, arXiv 2611.25066. <a href="https://arxiv.org/abs/2612.20526">SiliconBench</a>, arXiv 2612.20526. <a href="https://arxiv.org/abs/2612.44003">AgentEDA-Bench</a>, arXiv 2612.44003</li>
+</ul>
+</main>
+<script>
+(()=>{const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.append(tip);
+const show=(el,x,y)=>{tip.textContent=el.dataset.t;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+20:y-h-14)+'px'};
+addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-t]');el?show(el,e.clientX,e.clientY):tip.hidden=true});
+addEventListener('focusin',e=>{const el=e.target.closest?.('[data-t]');if(el&&el.matches(':focus-visible')){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top)}});
+addEventListener('focusout',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true})})();
+</script>
+</body>
+</html>
