@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RLHF 이해하기: 사람의 선호로 언어 모델을 학습시키는 법</title>
+<meta name="description" content="RLHF의 3단계 구조, 보상 모델, PPO와 KL 벌점, 과최적화, 메모리 흐름, DPO와 GRPO까지 정리한 10쪽 학습 자료">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#14171f,#eef0f4);--mut:light-dark(#555c69,#a7aebb);--line:light-dark(#cfd4dc,#3a404c);--soft:light-dark(#f0f2f5,#1c2028);--link:light-dark(#0a5cff,#6ea5ff);
+--a:light-dark(#0a5cff,#4b8ef5);--b:light-dark(#d94800,#e8692a);--c:light-dark(#00a37a,#00a888);--d:light-dark(#c2367e,#e24d8b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:820px;margin:0 auto;padding:28px 20px 72px}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1{margin:22px 0 8px;font-size:clamp(30px,5.6vw,45px);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:60px 0 16px;padding-top:14px;border-top:2px solid var(--ink);font-size:clamp(23px,3.4vw,28px);line-height:1.3;letter-spacing:-.01em}
+h3{margin:30px 0 8px;font-size:19px;line-height:1.4}
+p{margin:0 0 1em}
+.nb{white-space:nowrap}.ib{display:inline-block}
+.back{margin:0;font-size:15px}
+.date{margin:0 0 20px;color:var(--mut);font-size:15px}
+.lead{font-size:19px;line-height:1.66}
+ol,ul{margin:0 0 1.1em;padding-left:1.35em}li{margin:0 0 .55em}li::marker{font-weight:600}
+.toc{columns:2;column-gap:32px;margin:0 0 8px;padding:14px 0 6px 1.5em;border-top:1px solid var(--line);font-size:15.5px}
+.toc li{break-inside:avoid;margin-bottom:.3em}.toc a{color:inherit}
+small{font-size:13.5px}
+code{font:.92em/1.5 ui-monospace,"SF Mono",Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{margin:0 0 1.2em;padding:14px 16px;background:var(--soft);border-left:3px solid var(--ink);overflow-x:auto;font:13.5px/1.6 ui-monospace,"SF Mono",Consolas,monospace;white-space:pre}
+pre code{background:none;padding:0;font:inherit}
+.note{font-size:14.5px;line-height:1.6;color:var(--mut)}
+/* tables */
+.tw{position:relative;overflow-x:auto;margin:22px 0 26px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+.cap{margin:24px 0 10px;font-weight:600;font-size:16px;line-height:1.45}.cap+.tw{margin-top:0}
+th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:600;vertical-align:bottom}
+tbody th{font-weight:600}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g th{padding-top:14px;color:var(--mut);font-weight:600}
+tfoot td,tfoot th{border-bottom:2px solid var(--ink);font-weight:600}
+.heat{min-width:760px;font-size:14px}.heat thead th{border-bottom:1px solid var(--line);font-size:13px;line-height:1.35;padding-right:6px}.heat thead tr+tr th{border-top:0;border-bottom:1px solid var(--ink)}
+.heat .h{background:color-mix(in srgb,var(--a) calc(var(--v)*.8%),var(--bg));text-align:center;font-variant-numeric:tabular-nums;padding:8px 4px;box-shadow:inset 0 0 0 1px var(--bg)}
+.heat thead tr+tr th{white-space:nowrap}.heat thead th[rowspan]{border-bottom:1px solid var(--ink)}.heat td,.heat tbody th{vertical-align:middle;border-bottom:0}.heat tbody{border-bottom:1px solid var(--line)}.heat .n{padding-right:10px}.heat .s{font-weight:600;padding-right:14px}.heat tbody th{white-space:nowrap}
+/* figures */
+figure{margin:28px 0 34px}
+figcaption{margin-bottom:12px;font-weight:600;font-size:16px;line-height:1.45}
+.src{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.55}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0 0 8px;padding:0;font-size:14.5px}
+.key li{margin:0;display:flex;align-items:center;gap:7px}.key li::before{content:"";width:13px;height:13px;border-radius:3px;background:var(--k)}
+.key .ho::before,.key .fi::before{width:11px;height:11px;border-radius:50%}.key .ho::before{background:none;box-shadow:inset 0 0 0 2px var(--k)}
+.a{--k:var(--a)}.b{--k:var(--b)}.c{--k:var(--c)}.d{--k:var(--d)}
+.bars,.forest,.stack{border-top:1px solid var(--line)}
+.bar,.st{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.l{line-height:1.38;font-size:15px}.l b{font-weight:600}.l small{display:block;color:var(--mut);line-height:1.4}
+.t{display:flex;align-items:center;gap:8px}.t i{flex:none;height:16px;background:var(--k);border-radius:0 4px 4px 0}
+em{font-style:normal}.t em,.fr em{font-weight:600;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;gap:2px}.two .t i{height:13px}.two em{font-size:14px}.two .none{color:var(--mut);font-weight:400;line-height:13px}
+.bar:hover i,.sg i:hover{filter:brightness(1.12)}
+.fr{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.fr em{min-width:44px;text-align:right}
+.fp{position:relative;height:22px}.fp i{position:absolute;top:10px;height:2px;background:var(--mut)}
+.fp u{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 2px var(--bg)}
+.fp:not(.db)::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;width:1px;background:var(--ink)}
+.on .fp i,.on .fp u{background:var(--a)}.on .fp .o{background:var(--bg);box-shadow:inset 0 0 0 2px var(--a),0 0 0 2px var(--bg)}
+.ax{border-bottom:0}.ax .fp::before{display:none}.ax .fp span{position:absolute;white-space:nowrap;transform:translateX(-50%);color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.sg{display:flex;gap:2px}.sg i{height:28px;border-radius:4px;background:var(--k);color:#fff;font:600 14px/28px "IBM Plex Sans KR",sans-serif;padding-left:8px;min-width:8px;overflow:visible}
+details{margin-top:8px;font-size:14.5px}summary{cursor:pointer;color:var(--mut);width:max-content;padding:4px 0}details .tw{margin:6px 0 0}details table{min-width:560px;font-size:14px}
+/* flow and timeline */
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr .8fr;gap:22px;list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{position:relative;margin:0;padding:10px 12px 12px;border:1.5px solid var(--ink);border-radius:6px;font-size:14.5px;line-height:1.45}
+.flow b{display:block;font-size:15.5px}.flow li+li::before{content:"";position:absolute;left:-17px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
+.flow .hid{border-style:dashed;background:var(--soft)}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:0;list-style:none;margin:0;padding:0}
+.tl li{position:relative;margin:0;padding:16px 10px 0 0;border-top:2px solid var(--ink);font-size:14px;line-height:1.45}
+.tl li::before{content:"";position:absolute;left:0;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.tl time{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+/* check matrix */
+.mx{min-width:560px;text-align:center}.mx td,.mx thead th{text-align:center;padding:7px 2px;font-variant-numeric:tabular-nums}.mx th:first-child{text-align:left;white-space:nowrap;padding-right:12px}
+.y::before,.x::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.y::before{background:var(--a)}.x::before{box-shadow:inset 0 0 0 1.5px var(--line)}
+.mx .val th,.mx .val td{border-top:1px solid var(--ink)}.mx .bad{background:var(--b);color:#fff;font-weight:600;border-left:2px solid var(--bg);border-right:2px solid var(--bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ref{font-size:14.5px;line-height:1.55}.ref li{margin-bottom:.35em}
+#tip{position:fixed;z-index:9;max-width:300px;padding:8px 11px;border-radius:5px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;pointer-events:none}
+@media(max-width:680px){
+ body{font-size:16.5px}main{padding:20px 16px 56px}.lead{font-size:17.5px}h2{margin-top:48px}
+ .toc{columns:1}
+ .bar,.st{grid-template-columns:1fr;padding:9px 0}
+ .fr{grid-template-columns:1fr auto;padding:9px 0}.fr .l{grid-column:1/-1}
+ .flow{grid-template-columns:1fr;gap:20px}.flow li+li::before{left:50%;top:-16px;margin:0 0 0 -6px;border:6px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+ .fp:not(.db)::before{top:0;bottom:-9px}
+ table{font-size:14.5px}th,td{padding-right:10px}.num{font-size:13.5px}.num th{white-space:normal}.num th,.num td{padding-right:8px}.num tbody th{min-width:4.6em}
+ .heat th:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+ .sk thead{display:none}.sk,.sk tbody{display:block}.sk tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.sk tr:first-child{border-top:2px solid var(--ink)}
+ .sk tbody th,.sk td{display:flex;gap:10px;padding:2px 0;border:0;text-align:left;white-space:normal}.sk tbody th{display:block;font-size:15.5px}.sk td::before{content:attr(data-l);flex:none;width:7.6em;color:var(--mut)}
+ .mx{min-width:0;font-size:13px}.mx td,.mx thead th{padding:7px 0}.mx th:first-child{white-space:normal;width:7.4em;padding-right:4px;line-height:1.35}.y::before,.x::before{width:10px;height:10px}.mx .bad{border-left-width:1px;border-right-width:1px}
+ .tl{grid-template-columns:1fr}.tl li{padding:0 0 14px 20px;border-top:0;border-left:2px solid var(--ink)}.tl li::before{left:-6px;top:6px}.tl time{display:inline;margin-right:8px}
+}
+@page{size:A4;margin:14mm 16mm 15mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt "IBM Plex Sans KR",sans-serif;color:#555c69}}
+@media print{
+ :root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:11pt;line-height:1.58}main{max-width:none;padding:0}
+ .back,details,#tip{display:none}
+ h1{margin-top:0;font-size:25pt}.lead{font-size:12pt;line-height:1.58}
+ h2{margin:18pt 0 8pt;padding-top:7pt;font-size:16pt}h3{margin:11pt 0 4pt;font-size:12pt}h2,h3,.cap,figcaption{break-after:avoid}
+ p{margin-bottom:.7em;orphans:3;widows:3}li{margin-bottom:.3em}ol,ul{margin-bottom:.7em}
+ .tw{overflow:visible;margin:9pt 0 11pt}table{font-size:9.6pt;line-height:1.42}.cap{margin:9pt 0 5pt;font-size:10.4pt}th,td{padding-top:3.6pt;padding-bottom:3.6pt}tr{break-inside:avoid}table{break-inside:avoid}
+ .heat,.mx{min-width:0}.heat{font-size:9pt}.heat thead th{font-size:8.2pt;padding-right:3pt}.heat .h{padding-top:2.6pt;padding-bottom:2.6pt}.g th{padding-top:6pt}
+ figure{margin:10pt 0 12pt;break-inside:avoid}figcaption{font-size:10.4pt;margin-bottom:5pt}.src{font-size:9pt;margin-top:5pt}small{font-size:8.8pt}
+ .bar,.st{grid-template-columns:72mm 1fr;padding:3pt 0}.fr{grid-template-columns:72mm 1fr auto;padding:2.4pt 0}.l,.t em,.fr em{font-size:9.8pt}.t i{height:11pt}.two .t i{height:8.5pt}.key{font-size:9.4pt;margin-bottom:4pt}.sg i{height:17pt;font-size:9.4pt;line-height:17pt}
+ .fp{height:15pt}.fp i{top:7pt}.fp u{top:4pt}
+ .flow{gap:16pt}.flow li{font-size:9.2pt;padding:5pt 7pt}.flow b{font-size:10pt}.flow li+li::before{left:-14pt}.tl li{font-size:9pt;padding-top:9pt}
+ pre{font-size:8.4pt;line-height:1.5;padding:6pt 9pt;white-space:pre-wrap;break-inside:avoid}.note,.ref{font-size:9.4pt;line-height:1.48}.toc{font-size:10pt;padding-top:6pt;break-inside:avoid}
+ a{color:inherit;text-decoration-color:#9aa2af}
+}
+/* this page */
+.eq{margin:0 0 1.1em;padding:12px 16px;background:var(--soft);border-left:3px solid var(--ink);font-size:17px;line-height:1.7;overflow-wrap:normal}.eq small{display:block;color:var(--mut);font-size:14px;line-height:1.5;margin-top:4px}
+.eq i,p i,li i,td i{font-style:italic}sub,sup{font-size:.72em;line-height:0}
+.flow.f3{grid-template-columns:repeat(3,1fr)}.flow.f3 span{display:block;margin-top:6px;color:var(--mut)}
+#og{display:block;width:100%;height:auto}#og text{font:13px "IBM Plex Sans KR",sans-serif;fill:var(--mut)}#og .lb{font-weight:600;font-size:14px;fill:var(--ink)}.gr{stroke:var(--line);fill:none}.gr.z{stroke:var(--mut)}.ln{fill:none;stroke-width:2;stroke-linejoin:round}.cx{stroke:var(--ink);fill:none}#og circle{stroke:var(--bg);stroke-width:2}
+.ctl{display:grid;grid-template-columns:auto minmax(120px,1fr);gap:0 14px;align-items:center;margin-bottom:10px;font-size:15px}.ctl input{width:100%;height:44px;margin:0;accent-color:var(--a)}.ctl output{grid-column:1/-1;font-weight:600;font-variant-numeric:tabular-nums}
+.prt{display:none}.ans{font-size:15.5px}
+@media(max-width:680px){.flow.f3{grid-template-columns:1fr}#og text{font-size:20px}#og .lb{font-size:20px}#og .xt{transform:translateY(14px)}#og{overflow:visible;margin-bottom:22px}.ctl{grid-template-columns:1fr}}
+@media print{.eq{font-size:11pt;padding:6pt 10pt;break-inside:avoid}.eq small{font-size:9.2pt}.ctl,.scr{display:none}.prt{display:inline}#og{width:88%}.ans{font-size:10pt}}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="index.html">리포트 목록</a></p>
+<h1>RLHF 이해하기: <span class="ib">사람의 선호로</span> <span class="ib">언어 모델을 학습시키는 법</span></h1>
+<p class="date"><time datetime="2027-01-02">2027-01-02</time></p>
+<p class="lead">RLHF(Reinforcement Learning from Human Feedback)는 사람이 "둘 중 이 답이 낫다"고 고른 기록을 보상으로 바꾸고, 그 보상이 커지도록 언어 모델을 강화학습으로 조정하는 방법이다. 이 자료는 신경망 학습은 알지만 강화학습은 처음인 독자를 기준으로, 원리에서 시작해 수식, 실패 사례, 메모리 흐름, 최신 대안까지 차례로 설명한다.</p>
+<h3>먼저 알아둘 다섯 가지</h3>
+<ol>
+<li><b>RLHF는 알고리즘 하나가 아니라 학습 절차의 이름이다.</b> 그 안에서 실제로 모델을 갱신하는 강화학습 알고리즘은 PPO나 GRPO다.</li>
+<li><b>핵심 부품은 보상 모델이다.</b> 사람을 매번 부를 수 없으므로, 사람의 선택을 흉내 내는 채점 모델을 먼저 만든다.</li>
+<li><b>보상 모델은 진짜 목표의 근사치다.</b> 너무 세게 최적화하면 점수는 오르는데 품질은 떨어진다. KL 벌점이 이를 늦춘다.</li>
+<li><b>시간은 대부분 학습이 아니라 답 생성에 쓰인다.</b> 그래서 RLHF의 병목은 추론의 병목, 즉 메모리 대역폭과 KV cache 용량이다.</li>
+<li><b>지금은 여러 방법 중 하나다.</b> 선호 학습은 DPO로, 정답을 검증할 수 있는 문제는 GRPO와 규칙 보상으로 많이 옮겨 갔다.</li>
+</ol>
+<ol class="toc">
+<li><a href="#s1">왜 사람의 선호가 필요한가</a></li><li><a href="#s2">강화학습 용어를 언어 모델로 옮기기</a></li><li><a href="#s3">전체 구조: 세 단계</a></li><li><a href="#s4">보상 모델: 비교를 점수로</a></li><li><a href="#s5">PPO: 점수가 오르도록 모델 갱신하기</a></li><li><a href="#s6">KL 벌점과 과최적화</a></li><li><a href="#s7">무엇이 얼마나 좋아졌나</a></li><li><a href="#s8">메모리에서는 무슨 일이 일어나나</a></li><li><a href="#s9">RLHF 이후: DPO, GRPO, RLVR</a></li><li><a href="#s10">한계, 점검 문제, 다음 공부</a></li>
+</ol>
+
+<h2 id="s1">1. 왜 사람의 선호가 필요한가</h2>
+<p>사전학습은 인터넷 문서의 다음 토큰을 맞히는 훈련이다. 이 훈련을 마친 모델은 문장을 그럴듯하게 이어 쓰지만, 질문에 도움이 되게 답하라는 목표는 배운 적이 없다. "한국의 수도는?"이라고 물으면 답 대신 비슷한 퀴즈 문항을 이어 쓸 수도 있다.</p>
+<p>그러면 '좋은 답'을 손실 함수로 쓰면 될까? 여기서 막힌다. 정확하고, 친절하고, 적당히 짧고, 해롭지 않은 답을 수식으로 정의할 방법이 없다. 모범 답안을 사람이 직접 쓰는 방법도 한계가 있다. 비용이 크고, 모델은 모범 답안을 따라 할 뿐 어떤 답이 왜 나쁜지는 배우지 못한다.</p>
+<p>RLHF는 <b>좋은 답을 쓰기는 어려워도 두 답 중 나은 쪽을 고르기는 쉽다</b>는 점을 이용한다. 이 생각은 언어 모델보다 먼저 나왔다. Christiano 등은 2017년, 보상 함수를 주지 않고 사람이 짧은 행동 영상 두 개를 비교한 결과만으로 Atari 게임과 로봇 동작을 학습시켰다. 사람이 본 것은 agent가 환경과 주고받은 상호작용의 1%도 되지 않았다. 2022년 OpenAI의 InstructGPT가 같은 방법을 GPT-3에 적용했고, 이것이 ChatGPT로 이어졌다.</p>
+
+<h2 id="s2">2. 강화학습 용어를 언어 모델로 옮기기</h2>
+<p>강화학습에서는 agent가 어떤 상태에서 행동을 고르고, 그 결과로 보상을 받는다. 목표는 받을 보상의 기댓값을 키우는 것이다. 언어 모델에는 이렇게 대응한다.</p>
+<p class="cap">표 1. 강화학습 용어와 언어 모델의 대응</p>
+<div class="tw"><table><thead><tr><th>용어</th><th>언어 모델에서는</th><th>예</th></tr></thead><tbody>
+<tr><th>정책(policy) π</th><td>학습시키는 언어 모델. 다음 토큰의 확률분포를 낸다</td><td>7B 모델</td></tr>
+<tr><th>상태(state)</th><td>프롬프트와 지금까지 만든 토큰</td><td>"HBM이 뭐야? HBM은"</td></tr>
+<tr><th>행동(action)</th><td>다음 토큰 하나를 고르는 일</td><td>"여러"</td></tr>
+<tr><th>궤적(trajectory)</th><td>끝까지 생성한 답 하나. rollout이라고도 부른다</td><td>500토큰짜리 답</td></tr>
+<tr><th>보상(reward) <i>r</i></th><td>완성된 답에 대한 점수. 보상 모델이 매긴다</td><td>1.5점</td></tr>
+<tr><th>가치(value) <i>V</i></th><td>지금 상태에서 앞으로 받을 점수의 예상치</td><td>"이대로 가면 1.1점쯤"</td></tr>
+<tr><th>이득(advantage) <i>A</i></th><td>실제 결과가 예상보다 얼마나 좋았는지</td><td>1.5 − 1.1 = +0.4</td></tr>
+</tbody></table></div>
+<p>지도학습과 가장 크게 다른 점은 <b>학습 데이터를 모델이 직접 만든다</b>는 것이다. 지도학습은 정답 토큰을 그대로 따라 하게 한다. 강화학습은 모델이 낸 답에 점수를 매기고, 예상보다 좋았던 답의 확률은 올리고 나빴던 답의 확률은 내린다. 정답이 무엇인지는 끝까지 알려주지 않는다.</p>
+<p>또 하나, 보상이 답의 맨 끝에 한 번만 나온다. 500토큰 가운데 어느 토큰 덕분에 점수가 높았는지는 알 수 없다. 이 공을 토큰마다 나눠 주는 일을 가치 모델이 맡는다(5장).</p>
+
+<h2 id="s3">3. 전체 구조: 세 단계</h2>
+<figure><figcaption>그림 1. RLHF의 세 단계와 InstructGPT가 쓴 데이터</figcaption>
+<ol class="flow f3"><li><b>1단계 SFT</b>사람이 쓴 모범 답안으로 지도학습한다. 지시를 따르는 기본기를 만든다.<span>프롬프트 약 1.3만 개</span></li><li><b>2단계 보상 모델(RM)</b>한 프롬프트에 답을 여러 개 만들고 사람이 순위를 매긴다. 그 순위를 예측하는 채점 모델을 학습시킨다.<span>프롬프트 3.3만 개, 하나당 답 4~9개</span></li><li><b>3단계 강화학습</b>모델이 답을 만들고 RM이 채점한다. 점수가 오르도록 PPO로 갱신한다.<span>프롬프트 3.1만 개, 사람의 추가 라벨 없음</span></li></ol>
+<p class="src">자료: InstructGPT 논문(Ouyang 외, 2022)</p></figure>
+<p>세 단계는 서로 다른 역할을 한다.</p>
+<ul>
+<li><b>SFT(supervised fine-tuning)는 출발점을 만든다.</b> 처음부터 엉뚱한 답만 나오면 비교할 가치가 있는 답이 없어 강화학습이 시작되지 않는다. SFT를 마친 모델은 3단계에서 기준 모델(reference)로도 쓰인다.</li>
+<li><b>보상 모델은 사람을 대신한다.</b> 3단계에서는 답을 수십만 개 채점해야 한다. 사람이 하기에는 너무 많지만 모델은 바로 할 수 있다.</li>
+<li><b>강화학습은 비교 결과를 행동으로 바꾼다.</b> 사람이 보여준 적 없는 답이라도 점수가 높으면 스스로 찾아 강화한다.</li>
+</ul>
+<p>비용의 비중도 볼 만하다. 175B 모델에서 SFT에는 4.9, 강화학습에는 60 petaflop/s-day가 들었다. 사전학습의 3,640에 견주면 둘을 더해도 2%가 안 된다. 이미 가진 능력을 끌어내는 일이 새로 가르치는 일보다 훨씬 쌌다는 뜻이다.</p>
+<p>실무에서는 2단계와 3단계를 되풀이하기도 한다. 모델이 달라지면 만드는 답도 달라지므로, 새 답으로 비교 데이터를 다시 모아야 보상 모델의 채점이 정확하게 유지된다.</p>
+
+<h2 id="s4">4. 보상 모델: 비교를 점수로</h2>
+<p>사람에게 "이 답은 10점 만점에 몇 점인가"라고 물으면 사람마다 기준이 다르다. 그래서 둘 중 나은 쪽만 묻는다. 문제는 강화학습에 비교 결과가 아니라 점수가 필요하다는 것이다. 이 간격을 <b>Bradley-Terry 모델</b>이 메운다. 체스의 Elo 점수와 같은 원리로, 두 답의 점수 차이가 클수록 높은 쪽이 선택될 확률이 커진다고 가정한다.</p>
+<div class="eq">P(답 <i>w</i>가 답 <i>l</i>보다 낫다) = σ( <i>r</i>(<i>x</i>, <i>y<sub>w</sub></i>) − <i>r</i>(<i>x</i>, <i>y<sub>l</sub></i>) )<br>손실 = −log σ( <i>r</i>(<i>x</i>, <i>y<sub>w</sub></i>) − <i>r</i>(<i>x</i>, <i>y<sub>l</sub></i>) )<small><i>x</i>는 프롬프트, <i>y<sub>w</sub></i>는 선택된 답, <i>y<sub>l</sub></i>은 탈락한 답, σ는 sigmoid 함수다.</small></div>
+<p class="cap">표 2. 점수 차이를 넣어 보면 손실의 뜻이 보인다</p>
+<div class="tw"><table><thead><tr><th class="n">점수 차이 <i>r<sub>w</sub></i> − <i>r<sub>l</sub></i></th><th class="n" style="padding-left:12px">선택 확률</th><th class="n" style="padding-left:12px">손실</th><th style="padding-left:28px">해석</th></tr></thead><tbody>
+<tr><td class="n">−1</td><td class="n">26.9%</td><td class="n">1.313</td><td style="padding-left:28px">사람과 반대로 채점했다. 손실이 커서 크게 고친다</td></tr>
+<tr><td class="n">0</td><td class="n">50.0%</td><td class="n">0.693</td><td style="padding-left:28px">두 답을 구분하지 못한다</td></tr>
+<tr><td class="n">1</td><td class="n">73.1%</td><td class="n">0.313</td><td style="padding-left:28px">사람끼리 의견이 일치하는 비율과 비슷한 수준</td></tr>
+<tr><td class="n">3</td><td class="n">95.3%</td><td class="n">0.049</td><td style="padding-left:28px">확신한다. 더 고칠 것이 거의 없다</td></tr>
+</tbody></table></div>
+<p>이 손실에서 두 가지를 읽을 수 있다. 첫째, <b>점수의 차이만 의미가 있다.</b> 모든 답에 100점을 더해도 손실은 같다. 그래서 보상 모델 점수의 절댓값을 다른 모델과 비교하면 안 된다. 둘째, 구조는 단순하다. 언어 모델의 마지막 출력층을 떼고 숫자 하나를 내는 층으로 바꾸면 된다. 답 전체를 한 번 읽고 점수 하나를 낸다.</p>
+<h3>비교 데이터는 어떻게 모으나</h3>
+<p>InstructGPT는 프롬프트 하나에 답을 4~9개 만들어 순위를 매기게 했다. 답이 4개면 비교 쌍이 6개, 9개면 36개 나온다. 답을 읽는 시간은 답의 수만큼 늘지만 쌍은 그보다 훨씬 빠르게 늘어나므로, 라벨러의 시간을 아낄 수 있다.</p>
+<p>데이터의 질은 지침에서 갈린다. 정확한 답과 친절한 답이 부딪칠 때 무엇을 우선할지 정해 두지 않으면 라벨러마다 다르게 고르고, 보상 모델은 그 모순까지 배운다. 답의 순서를 섞어 보여주고, 일부 문항은 여러 명에게 맡겨 일치율을 재는 것이 기본이다.</p>
+<h3>보상 모델은 얼마나 정확한가</h3>
+<p>InstructGPT의 라벨러 약 40명은 서로 72.6%만 일치했다. 보상 모델이 학습에 참여한 라벨러의 선택을 맞힌 비율은 72.4%, 처음 보는 라벨러의 선택을 맞힌 비율은 69.6%였다. 사람끼리의 일치율에 이미 가까우므로 모델을 키우는 것만으로 더 올리기는 어렵다. 동시에, <b>열 번 중 세 번쯤은 사람의 선택과 다르게 채점하는 심판</b>을 믿고 3단계를 진행한다는 뜻이기도 하다. 6장의 문제가 여기서 시작된다.</p>
+
+<h2 id="s5">5. PPO: 점수가 오르도록 모델 갱신하기</h2>
+<p>이제 모델이 답을 만들고 보상 모델이 채점한다. 키우려는 값은 다음과 같다.</p>
+<div class="eq">목표 = E[ <i>r</i>(<i>x</i>, <i>y</i>) ] − β · KL( π ‖ π<sub>ref</sub> )<small>앞부분은 보상 모델 점수의 평균이다. 뒷부분은 기준 모델(SFT)에서 멀어진 만큼 깎는 벌점이며, β가 그 세기를 정한다.</small></div>
+<h3>출발점: 좋았던 답의 확률을 올린다</h3>
+<p>가장 단순한 정책 경사(policy gradient)는 답에 나온 각 토큰의 로그 확률에 이득 <i>A</i>를 곱해 더한 값을 키운다. <i>A</i>가 양수면 그 토큰의 확률이 오르고 음수면 내려간다. 점수를 그대로 쓰지 않고 예상치를 뺀 이득을 쓰는 이유는 비교 기준이 필요해서다. 모든 답이 3점 이상이면 나쁜 답의 확률도 함께 올라가 버린다.</p>
+<p>예상치는 <b>가치 모델(critic)</b>이 토큰 위치마다 내놓는다. 어떤 토큰을 쓴 뒤 예상 점수가 1.1에서 1.6으로 뛰었다면 그 토큰의 공이 크다고 본다. 이렇게 끝에서 한 번 나온 보상이 토큰별 이득으로 나뉜다. 실제로는 여러 단계 앞까지의 변화를 섞어 계산하는 GAE(generalized advantage estimation)를 쓴다.</p>
+<h3>PPO의 핵심: 한 번에 조금만 움직인다</h3>
+<p>답을 생성하는 비용이 크므로 한 번 만든 답으로 여러 번 갱신하고 싶다. 그런데 갱신할수록 모델은 답을 만들던 때와 달라지고, 옛 답으로 계산한 기울기는 점점 틀린다. PPO(proximal policy optimization)는 새 확률과 옛 확률의 비율 <i>ρ</i>를 보고, 너무 많이 변한 토큰은 더 밀어주지 않는다.</p>
+<div class="eq"><i>ρ</i> = π<sub>new</sub>(토큰) / π<sub>old</sub>(토큰)<br>PPO 목표 = E[ min( <i>ρ</i>·<i>A</i>, clip(<i>ρ</i>, 1−ε, 1+ε)·<i>A</i> ) ]<small>ε은 보통 0.2다. 비율이 0.8~1.2를 벗어나면 그 방향으로는 더 얻을 것이 없게 만든다.</small></div>
+<p><b>숫자로 보기.</b> 어떤 토큰의 확률이 0.20에서 0.30으로 올랐고 이득이 +2라고 하자. <i>ρ</i>는 1.5이므로 자르지 않은 값은 3.0이다. clip을 적용하면 1.2 × 2 = 2.4이고, 둘 중 작은 2.4가 목표가 된다. 이 값은 <i>ρ</i>를 더 키워도 그대로이므로 기울기가 0이 된다. 이미 충분히 올린 토큰은 그만 올리라는 뜻이다.</p>
+<h3>한 iteration의 흐름</h3>
+<pre><code>for prompts in dataset:
+    # 1. 생성: 현재 모델로 답을 만든다 (가장 오래 걸림)
+    answers, logp_old = actor.generate(prompts)
+
+    # 2. 채점: 세 모델이 답을 한 번씩 읽는다
+    score    = reward_model(prompts, answers)      # 답마다 숫자 하나
+    logp_ref = reference(prompts, answers)         # 토큰마다 로그 확률
+    values   = critic(prompts, answers)            # 토큰마다 예상 점수
+
+    # 3. 보상과 이득 계산
+    rewards = -beta * (logp_old - logp_ref)        # 토큰마다 KL 벌점
+    rewards[last_token] += score                   # 점수는 마지막 토큰에
+    adv, returns = gae(rewards, values)
+
+    # 4. 갱신: 같은 답으로 여러 번 학습
+    for _ in range(ppo_epochs):
+        ratio = exp(actor.logp(answers) - logp_old)
+        loss_actor  = -min(ratio * adv, clip(ratio, 0.8, 1.2) * adv).mean()
+        loss_critic = ((critic(prompts, answers) - returns) ** 2).mean()
+        step(loss_actor, loss_critic)</code></pre>
+<p>코드에 모델이 네 개 나온다. 학습하는 모델은 <b>actor</b>와 <b>critic</b>이고, <b>reference</b>와 <b>reward model</b>은 고정되어 읽기만 한다. 참고로 InstructGPT는 β = 0.02, clip 0.2, batch 512, 답 길이 최대 1,000토큰을 썼다.</p>
+
+<h2 id="s6">6. KL 벌점과 과최적화</h2>
+<p>KL은 두 확률분포가 얼마나 다른지 재는 값이다. 똑같으면 0이고 달라질수록 커진다. 이 벌점이 없으면 모델은 <b>보상 모델의 허점</b>을 찾아낸다. 보상 모델은 기준 모델이 흔히 만드는 답으로 학습했으므로, 거기서 멀리 떨어진 답은 제대로 채점하지 못한다. 강화학습은 그중 점수가 잘못 높게 나오는 곳을 집요하게 찾아간다. 이를 보상 해킹(reward hacking)이라고 한다.</p>
+<p>작은 예로 확인해 보자. 가능한 답이 네 개뿐이고, 보상 모델이 D를 잘못 좋아한다고 하자. 기준 모델이 D를 만들 확률은 1%뿐이다.</p>
+<figure id="toy"><figcaption>그림 2. β를 줄이면 보상 모델 점수는 계속 오르지만, 실제 품질은 어느 순간 무너진다</figcaption>
+<div class="ctl"><label for="beta">β (KL 벌점의 세기)</label><input id="beta" type="range" min="0" max="100" value="50" aria-describedby="rd"><output id="rd" for="beta">β = 1.00, √KL 0.59, 보상 모델 점수 1.31, 실제 품질 1.19</output></div>
+<svg id="og" viewBox="0 0 780 290" role="img" aria-label="기준 모델에서 멀어질수록 보상 모델 점수는 계속 오르지만 실제 품질은 올랐다가 떨어진다"><path class="gr" d="M46 241.3H652"/><text x="38" y="245.3" text-anchor="end">−2</text><path class="gr" d="M46 197.6H652"/><text x="38" y="201.6" text-anchor="end">−1</text><path class="gr z" d="M46 153.9H652"/><text x="38" y="157.9" text-anchor="end">0</text><path class="gr" d="M46 110.1H652"/><text x="38" y="114.1" text-anchor="end">1</text><path class="gr" d="M46 66.4H652"/><text x="38" y="70.4" text-anchor="end">2</text><path class="gr" d="M46 22.7H652"/><text x="38" y="26.7" text-anchor="end">3</text><text x="46.0" y="270" text-anchor="middle">0</text><text x="183.7" y="270" text-anchor="middle">0.5</text><text x="321.5" y="270" text-anchor="middle">1</text><text x="459.2" y="270" text-anchor="middle">1.5</text><text x="596.9" y="270" text-anchor="middle">2</text><text class="xt" x="349.0" y="287" text-anchor="middle">기준 모델과의 거리 √KL</text>
+<path class="ln" style="stroke:var(--a)" d="M46.0 132.4 L67.1 127.3 L67.7 127.1 L68.3 127.0 L68.9 126.8 L69.6 126.7 L70.2 126.5 L70.9 126.3 L71.6 126.2 L72.4 126.0 L73.1 125.8 L73.9 125.6 L74.7 125.4 L75.5 125.2 L76.3 125.0 L77.2 124.8 L78.1 124.6 L79.0 124.4 L79.9 124.2 L80.8 124.0 L81.8 123.7 L82.8 123.5 L83.8 123.2 L84.9 123.0 L86.0 122.7 L87.1 122.5 L88.2 122.2 L89.4 121.9 L90.6 121.6 L91.8 121.4 L93.1 121.1 L94.4 120.8 L95.7 120.4 L97.0 120.1 L98.4 119.8 L99.8 119.5 L101.3 119.1 L102.8 118.8 L104.3 118.4 L105.9 118.1 L107.5 117.7 L109.1 117.3 L110.8 116.9 L112.5 116.5 L114.2 116.1 L116.0 115.7 L117.9 115.3 L119.7 114.9 L121.6 114.5 L123.6 114.0 L125.6 113.6 L127.6 113.1 L129.7 112.7 L131.8 112.2 L133.9 111.7 L136.1 111.3 L138.4 110.8 L140.6 110.3 L143.0 109.8 L145.3 109.2 L147.7 108.7 L150.2 108.2 L152.7 107.7 L155.2 107.1 L157.8 106.6 L160.4 106.0 L163.1 105.5 L165.8 104.9 L168.5 104.4 L171.3 103.8 L174.2 103.2 L177.1 102.6 L180.0 102.0 L183.0 101.4 L186.1 100.8 L189.2 100.2 L192.3 99.6 L195.5 99.0 L198.8 98.4 L202.1 97.7 L205.6 97.1 L209.0 96.4 L212.6 95.7 L216.3 95.1 L220.0 94.4 L223.9 93.7 L227.9 92.9 L232.0 92.2 L236.2 91.4 L240.6 90.7 L245.1 89.8 L249.9 89.0 L254.8 88.1 L259.9 87.2 L265.3 86.3 L271.0 85.3 L276.9 84.3 L283.1 83.2 L289.6 82.1 L296.5 80.9 L303.7 79.7 L311.3 78.4 L319.3 77.0 L327.7 75.6 L336.5 74.0 L345.8 72.4 L355.5 70.8 L365.6 69.0 L376.2 67.2 L387.1 65.2 L398.4 63.3 L410.0 61.2 L421.9 59.1 L434.1 56.9 L446.4 54.7 L458.8 52.5 L471.1 50.3 L483.4 48.1 L495.5 46.0 L507.4 43.8 L518.9 41.8 L530.0 39.8 L540.7 38.0 L550.7 36.2 L560.2 34.6 L569.0 33.1 L577.2 31.7 L584.7 30.4 L591.5 29.3 L597.7 28.3 L603.2 27.5 L608.2 26.7 L612.5 26.0 L616.4 25.5 L619.7 25.0 L622.6 24.6 L625.1 24.2 L627.2 23.9 L629.0 23.7 L630.5 23.5 L631.8 23.3 L632.8 23.2 L633.7 23.1 L634.4 23.0 L635.0 23.0 L635.5 22.9 L635.8 22.9 L636.1 22.8 L636.4 22.8 L636.5 22.8 L636.7 22.8 L636.8 22.8 L636.9 22.8 L636.9 22.8 L637.0 22.8 L637.0 22.7 L637.1 22.7 L637.1 22.7 L637.1 22.7 L637.1 22.7 L637.1 22.7 L637.1 22.7"/><path class="ln" style="stroke:var(--b)" d="M46.0 128.1 L67.1 122.9 L67.7 122.7 L68.3 122.6 L68.9 122.4 L69.6 122.3 L70.2 122.1 L70.9 121.9 L71.6 121.8 L72.4 121.6 L73.1 121.4 L73.9 121.2 L74.7 121.0 L75.5 120.8 L76.3 120.7 L77.2 120.4 L78.1 120.2 L79.0 120.0 L79.9 119.8 L80.8 119.6 L81.8 119.4 L82.8 119.1 L83.8 118.9 L84.9 118.7 L86.0 118.4 L87.1 118.2 L88.2 117.9 L89.4 117.6 L90.6 117.4 L91.8 117.1 L93.1 116.8 L94.4 116.5 L95.7 116.2 L97.0 115.9 L98.4 115.6 L99.8 115.3 L101.3 115.0 L102.8 114.7 L104.3 114.4 L105.9 114.0 L107.5 113.7 L109.1 113.4 L110.8 113.0 L112.5 112.7 L114.2 112.3 L116.0 112.0 L117.9 111.6 L119.7 111.2 L121.6 110.9 L123.6 110.5 L125.6 110.1 L127.6 109.7 L129.7 109.4 L131.8 109.0 L133.9 108.6 L136.1 108.2 L138.4 107.9 L140.6 107.5 L143.0 107.1 L145.3 106.7 L147.7 106.4 L150.2 106.0 L152.7 105.7 L155.2 105.3 L157.8 105.0 L160.4 104.6 L163.1 104.3 L165.8 104.0 L168.5 103.7 L171.3 103.4 L174.2 103.2 L177.1 102.9 L180.0 102.7 L183.0 102.5 L186.1 102.3 L189.2 102.1 L192.3 102.0 L195.5 101.9 L198.8 101.9 L202.1 101.9 L205.6 101.9 L209.0 102.0 L212.6 102.1 L216.3 102.2 L220.0 102.5 L223.9 102.7 L227.9 103.1 L232.0 103.5 L236.2 104.0 L240.6 104.6 L245.1 105.2 L249.9 106.0 L254.8 106.8 L259.9 107.8 L265.3 108.9 L271.0 110.1 L276.9 111.4 L283.1 112.9 L289.6 114.6 L296.5 116.4 L303.7 118.3 L311.3 120.5 L319.3 122.8 L327.7 125.4 L336.5 128.2 L345.8 131.1 L355.5 134.3 L365.6 137.8 L376.2 141.4 L387.1 145.3 L398.4 149.3 L410.0 153.6 L421.9 158.0 L434.1 162.6 L446.4 167.3 L458.8 172.1 L471.1 177.0 L483.4 181.8 L495.5 186.7 L507.4 191.4 L518.9 196.1 L530.0 200.6 L540.7 204.8 L550.7 208.9 L560.2 212.7 L569.0 216.2 L577.2 219.5 L584.7 222.5 L591.5 225.1 L597.7 227.5 L603.2 229.6 L608.2 231.5 L612.5 233.1 L616.4 234.5 L619.7 235.7 L622.6 236.7 L625.1 237.5 L627.2 238.3 L629.0 238.9 L630.5 239.3 L631.8 239.7 L632.8 240.1 L633.7 240.3 L634.4 240.5 L635.0 240.7 L635.5 240.8 L635.8 240.9 L636.1 241.0 L636.4 241.1 L636.5 241.1 L636.7 241.2 L636.8 241.2 L636.9 241.2 L636.9 241.2 L637.0 241.2 L637.0 241.2 L637.1 241.2 L637.1 241.3 L637.1 241.3 L637.1 241.3 L637.1 241.3 L637.1 241.3"/>
+<path id="cx" class="cx" d="M209.0 14V250"/><circle id="c1" r="5" cx="209.0" cy="96.4" style="fill:var(--a)"/><circle id="c2" r="5" cx="209.0" cy="102.0" style="fill:var(--b)"/>
+<text class="lb" x="647.1" y="27.7">보상 모델 점수</text><text class="lb" x="647.1" y="246.3">실제 품질</text></svg>
+<ul class="key" style="margin-top:14px"><li class="a">학습 후 확률</li><li style="--k:var(--mut)">기준 모델(SFT)의 확률</li></ul><div class="bars"><div class="bar"><div class="l"><b>A. 정확하고 간결한 답</b><small>보상 모델 +1.5, 실제 품질 +2.0</small></div><div class="two"><div class="t a"><i style="width:41.0%" data-q="0"></i><em data-e="0">51%</em></div><div class="t"><i style="width:24.0%;--k:var(--mut)"></i><em class="none">30%</em></div></div></div><div class="bar"><div class="l"><b>B. 정확하지만 장황한 답</b><small>보상 모델 +1.0, 실제 품질 +1.0</small></div><div class="two"><div class="t a"><i style="width:29.0%" data-q="1"></i><em data-e="1">36%</em></div><div class="t"><i style="width:28.0%;--k:var(--mut)"></i><em class="none">35%</em></div></div></div><div class="bar"><div class="l"><b>C. 불성실한 한 줄 답</b><small>보상 모델 −1.0, 실제 품질 −1.0</small></div><div class="two"><div class="t a"><i style="width:3.8%" data-q="2"></i><em data-e="2">5%</em></div><div class="t"><i style="width:27.2%;--k:var(--mut)"></i><em class="none">34%</em></div></div></div><div class="bar"><div class="l"><b>D. 자신 있게 쓴 긴 오답</b><small>보상 모델 +3.0, 실제 품질 −2.0</small></div><div class="two"><div class="t a"><i style="width:6.1%" data-q="3"></i><em data-e="3">8%</em></div><div class="t"><i style="width:0.8%;--k:var(--mut)"></i><em class="none">1%</em></div></div></div></div>
+<p class="src">설명용으로 만든 가상의 숫자다. 답 네 개의 확률을 π* ∝ π<sub>ref</sub>·exp(r/β) 식으로 정확히 계산했다. <span class="scr">슬라이더를 왼쪽으로 밀면 KL 벌점이 약해진다.</span><span class="prt">막대와 세로선은 β = 1일 때다.</span></p></figure>
+<p>β가 1이면 정확한 답 A가 30%에서 51%로 늘고 실제 품질도 오른다. 오답 D는 8%에 머문다. β를 0.5로 줄이면 D가 32%가 되고 실제 품질은 학습 전(0.59)보다 낮은 0.51로 내려간다. 0.25까지 줄이면 D가 92%를 차지한다. 그동안 보상 모델 점수는 계속 올랐으므로, <b>점수만 보고 있으면 학습이 잘되는 것처럼 보인다.</b></p>
+<p>실제 모델에서도 같은 모양이 나온다. Gao 등은 큰 보상 모델을 '진짜 채점자'로 두고, 그 답을 배운 더 작은 보상 모델(300만~30억 파라미터)로 최적화했다. 진짜 점수는 거리 <i>d</i> = √KL에 대해 <i>d</i>(α − β·log <i>d</i>) 꼴로 올랐다가 내려갔다. 여기서 α와 β는 실험에 맞춘 계수로, 벌점의 β와는 다르다. 계수는 보상 모델의 크기에 따라 매끄럽게 변했다.</p>
+<p>이 연구에는 통념과 다른 결과도 있다. KL 벌점은 같은 거리에서 더 좋은 모델을 만들어 주지 않았고, 일찍 멈추는 것과 비슷한 효과를 냈다. 저자들도 설정에 민감할 수 있는 결과라고 적었다. 따라서 KL 벌점은 해결책이라기보다 안전장치다. <b>근본적인 대책은 더 나은 보상 모델, 새로 모은 비교 데이터, 보상 모델과 무관한 별도 평가다.</b></p>
+
+<h2 id="s7">7. 무엇이 얼마나 좋아졌나</h2>
+<p class="cap">표 3. InstructGPT가 보고한 변화</p>
+<div class="tw"><table><thead><tr><th>항목</th><th>결과</th><th>읽는 법</th></tr></thead><tbody>
+<tr><th>같은 크기(175B) 비교</th><td>GPT-3보다 선호된 비율 85 ± 3%</td><td>예시를 넣어 준 GPT-3와 비교해도 71 ± 4%</td></tr>
+<tr><th>크기를 넘은 비교</th><td>1.3B InstructGPT가 175B GPT-3보다 선호됨</td><td>사용자가 느끼는 품질은 파라미터 수만으로 정해지지 않는다</td></tr>
+<tr><th>지어낸 내용</th><td>41% → 21%</td><td>주어진 글 안에서 답하는 과제에서 잰 값</td></tr>
+<tr><th>유해한 출력</th><td>약 25% 감소</td><td>공손하게 답하라고 지시했을 때의 값</td></tr>
+</tbody></table></div>
+<p>대가도 있었다. 일부 공개 벤치마크의 점수가 GPT-3보다 떨어졌다. 사람의 선호에 맞추느라 다른 능력이 깎이는 이 현상을 <b>정렬 비용(alignment tax)</b>이라고 부른다. InstructGPT는 강화학습 도중 사전학습 데이터도 함께 학습시켜(PPO-ptx) 하락 폭을 줄였다.</p>
+<p>선호율을 볼 때 주의할 점이 있다. 선호율은 사실 여부가 아니라 사람이 어느 쪽을 좋아했는지를 잰다. 길고 자신 있는 답이 내용과 무관하게 선택받기도 한다. 그래서 정확성, 안전성, 답의 길이는 따로 재야 한다.</p>
+
+<h2 id="s8">8. 메모리에서는 무슨 일이 일어나나</h2>
+<p>PPO 방식 RLHF는 한 작업 안에 추론과 학습이 모두 들어 있고, 모델도 네 개를 올려야 한다. 네 모델이 모두 7B라고 하고 계산해 보자.</p>
+<ul>
+<li><b>학습하는 모델(actor, critic)은 파라미터당 16바이트가 든다.</b> fp16 가중치 2, 기울기 2, 그리고 Adam이 쓰는 fp32 가중치와 두 모멘트 12바이트다. 하나에 112 GB, 둘이면 224 GB다.</li>
+<li><b>고정된 모델(reference, RM)은 가중치만 있으면 된다.</b> 파라미터당 2바이트로 하나에 14 GB, 둘이면 28 GB다.</li>
+<li><b>합계는 252 GB다.</b> 생성용 추론 엔진이 actor의 사본을 따로 들고 있으면 14 GB가 더 든다. activation과 KV cache는 여기에 넣지 않았다.</li>
+</ul>
+<p class="cap">표 4. 단계별로 무엇을 읽고 쓰는가 (7B, 프롬프트 1,000토큰과 답 1,000토큰)</p>
+<div class="tw"><table><thead><tr><th>단계</th><th>읽기(read)</th><th>쓰기(write)</th><th>특징</th></tr></thead><tbody>
+<tr><th>답 생성</th><td>토큰 한 단계마다 가중치 14 GB와 그때까지 쌓인 KV cache 전체. 답 하나에 KV 약 730 GiB</td><td>토큰마다 KV 512 KiB. 답 하나에 약 1 GiB</td><td>읽기가 쓰기의 약 750배. 대역폭이 속도를 정한다</td></tr>
+<tr><th>채점</th><td>모델 세 개의 가중치를 batch마다 한 번씩, 14 GB × 3</td><td>점수와 로그 확률. 아주 작다</td><td>답 전체를 한 번에 처리해 연산이 속도를 정한다</td></tr>
+<tr><th>갱신</th><td>가중치, 저장해 둔 activation, Adam 상태 84 GB(모델당)</td><td>activation, 기울기, 새 Adam 상태 84 GB(모델당)</td><td>읽기와 쓰기가 비슷하다</td></tr>
+<tr><th>가중치 전송</th><td>새 actor 14 GB</td><td>추론 엔진에 14 GB</td><td>iteration마다 한 번. 이전 KV cache는 무효가 된다</td></tr>
+<tr><th>체크포인트</th><td>재시작할 때만</td><td>모델당 84 GB를 SSD에</td><td>한꺼번에 몰리는 순차 쓰기</td></tr>
+</tbody></table></div>
+<p class="note">직접 계산한 값이며 측정값이 아니다. KV cache는 Llama 2 7B 구조(32층, hidden 4,096, fp16)로 2 × 32 × 4,096 × 2바이트 = 토큰당 512 KiB다. 답의 <i>i</i>번째 토큰을 만들 때 앞의 (1,000 + <i>i</i>)토큰을 읽는다고 보고 더했다. KV head를 공유하는 GQA 모델은 이보다 작다. 84 GB는 fp32 가중치와 두 모멘트(파라미터당 12바이트)다.</p>
+<figure><figcaption>그림 3. 강화학습 한 iteration의 시간 대부분은 답을 생성하는 데 쓰인다</figcaption><ul class="key"><li class="a">답 생성(rollout)</li><li class="b">학습</li><li class="c">가중치 전송</li></ul><div class="stack"><div class="st"><div class="l"><b>Kimi K2</b><small>평균 출력 38,959토큰</small></div><div class="sg" title="생성 87%, 학습 10%, 전송 3%"><i class="a" style="flex:87">87%</i><i class="b" style="flex:10">10%</i><i class="c" style="flex:3"></i></div></div><div class="st"><div class="l"><b>Moonlight</b><small>평균 출력 22,386토큰</small></div><div class="sg" title="생성 84%, 학습 14%, 전송 2%"><i class="a" style="flex:84">84%</i><i class="b" style="flex:14">14%</i><i class="c" style="flex:2"></i></div></div><div class="st"><div class="l"><b>Qwen2-VL-72B</b><small>평균 출력 7,615토큰</small></div><div class="sg" title="생성 63%, 학습 31%, 전송 6%"><i class="a" style="flex:63">63%</i><i class="b" style="flex:31">31%</i><i class="c" style="flex:6"></i></div></div></div><p class="src">가중치 전송은 위에서부터 3%, 2%, 6%다. 자료: Seer 논문 표 1, 표 3. 사람의 선호로 학습하는 RLHF만이 아니라 언어 모델 강화학습 전반의 작업이다.</p></figure>
+<p>OpenRLHF 논문도 7B 모델의 PPO 학습에서 생성이 전체 시간의 80%를 차지한다고 보고했다. 다른 조건이 같다면 답이 길어질수록 이 비중은 더 커진다. 그래서 최근 시스템은 학습보다 생성을 빠르게 하는 데 집중한다.</p>
+<p>KV cache의 총량도 문제가 된다. Seer 논문은 iteration 하나에서 생기는 KV cache가 수십 TB여서 서버 한 대의 DRAM에 담을 수 없다고 설명한다. 그래서 여러 서버의 <b>DRAM과 SSD를 묶은 공유 KV cache 저장소</b>를 두고, 요청이 다른 서버로 옮겨 가도 앞부분을 다시 계산하지 않게 했다. 다른 최적화까지 더한 생성 처리량은 기존 시스템보다 44~104% 높았다. 강화학습에서도 HBM은 대역폭을, DRAM과 SSD는 KV cache의 용량을 맡는 구도로 볼 수 있다.</p>
+
+<h2 id="s9">9. RLHF 이후: DPO, GRPO, RLVR</h2>
+<p>PPO 방식은 모델이 네 개 필요하고 설정에 민감하다. 이후의 방법들은 부품을 하나씩 덜어 냈다.</p>
+<h3>DPO: 강화학습 없이 선호를 바로 학습</h3>
+<p>5장의 목표에는 수식으로 풀리는 최적해가 있다. 그림 2에서 쓴 π* ∝ π<sub>ref</sub>·exp(<i>r</i>/β)다. 이를 뒤집으면 보상을 모델의 확률로 쓸 수 있다. <i>r</i> = β·log(π/π<sub>ref</sub>) + 상수이며, 이 상수는 프롬프트가 같으면 같다. 이것을 4장의 손실에 넣으면 상수가 사라지고 보상 모델도 필요 없어진다.</p>
+<div class="eq">DPO 손실 = −log σ( β·log <span class="ib">π(<i>y<sub>w</sub></i>|<i>x</i>)/π<sub>ref</sub>(<i>y<sub>w</sub></i>|<i>x</i>)</span> − β·log <span class="ib">π(<i>y<sub>l</sub></i>|<i>x</i>)/π<sub>ref</sub>(<i>y<sub>l</sub></i>|<i>x</i>)</span> )<small>선택된 답의 확률은 기준 모델보다 높이고, 탈락한 답의 확률은 낮춘다.</small></div>
+<p>답을 생성할 필요가 없어 보통의 지도학습처럼 돌아간다. 원 논문의 요약 과제에서는 승률 약 61%로 PPO의 57%를 앞섰다. 대신 미리 모은 데이터로만 배우므로, 모델이 새로 만들어 내는 답에 대한 피드백은 받지 못한다.</p>
+<h3>GRPO: critic을 없앤 강화학습</h3>
+<p>GRPO(group relative policy optimization)는 한 프롬프트에 답을 여러 개 만들고 그 평균을 예상치로 쓴다. 답 네 개의 보상이 1, 0, 0, 1이면 평균 0.5, 표준편차 0.5이므로 이득은 +1, −1, −1, +1이 된다. 가치 모델이 사라져 위 계산에서 112 GB가 빠진다. 대신 프롬프트마다 답을 여러 개 만들어야 하므로 생성 부담은 커진다.</p>
+<h3>RLVR: 사람의 선호 대신 정답 검증</h3>
+<p>RLVR(reinforcement learning with verifiable rewards)은 알고리즘이 아니라 보상의 종류다. 수학은 답이 맞는지, 코드는 테스트를 통과하는지로 점수를 준다. DeepSeek-R1은 추론 학습에 이런 규칙 보상과 GRPO를 쓰면서, 신경망 보상 모델은 대규모 강화학습에서 해킹당하기 쉬워 피했다고 밝혔다. 그러나 글쓰기처럼 검증할 수 없는 일에는 여전히 보상 모델을 썼고, 해킹을 줄이려고 마지막 단계의 1,700 step 가운데 끝의 400 step에만 넣었다.</p>
+<p class="cap">표 5. 네 가지 방법 비교</p>
+<div class="tw"><table><thead><tr><th>방법</th><th>보상의 출처</th><th>메모리에 올리는 모델</th><th>학습 중 생성</th><th>맞는 상황</th></tr></thead><tbody>
+<tr><th>PPO 방식 RLHF</th><td>사람의 선호로 만든 RM</td><td>actor, critic, reference, RM</td><td>필요</td><td>RM이 믿을 만하고 새 답을 탐색해야 할 때</td></tr>
+<tr><th>DPO</th><td>선호 쌍을 직접 사용</td><td>actor, reference</td><td>불필요</td><td>선호 데이터가 있고 빠르고 단순하게 시작할 때</td></tr>
+<tr><th>GRPO + RM</th><td>사람의 선호로 만든 RM</td><td>actor, reference, RM</td><td>필요, 프롬프트마다 여러 개</td><td>검증할 수 없는 일에 강화학습을 쓰되 critic은 빼고 싶을 때</td></tr>
+<tr><th>GRPO + RLVR</th><td>정답 검사, 테스트</td><td>actor, reference</td><td>필요, 프롬프트마다 여러 개</td><td>수학, 코드, RTL처럼 자동 채점이 될 때</td></tr>
+</tbody></table></div>
+<p>사람의 라벨을 줄이는 흐름도 있다. Anthropic의 Constitutional AI(2022)는 사람이 쓴 원칙 목록을 주고 AI가 두 답을 비교하게 했다. 이를 RLAIF(RL from AI feedback)라고 부른다. 현재의 후학습(post-training)은 대개 이 방법들을 섞어 쓴다. SFT로 시작해 선호 학습으로 말투와 안전성을 다듬고, RLVR로 추론 능력을 올리는 식이다.</p>
+
+<h2 id="s10">10. 한계, 점검 문제, 다음 공부</h2>
+<h3>실무에서 만나는 실패</h3>
+<ul>
+<li><b>아첨(sycophancy).</b> 사람은 자기 의견에 동의하는 답을 좋아하기 쉽다. OpenAI는 2025년 4월 GPT-4o 업데이트가 지나치게 비위를 맞춘다는 이유로 며칠 만에 되돌렸다. 사용자의 좋아요·싫어요를 새 보상 신호로 넣은 것이, 아첨을 억누르던 기존 보상의 힘을 약하게 했다고 보았다.</li>
+<li><b>길이 편향.</b> 긴 답이 더 성의 있어 보여 점수를 더 받는다. 평균 길이가 계속 늘면 의심해야 한다.</li>
+<li><b>과잉 거절.</b> 안전성 보상이 지나치면 문제없는 질문에도 답하지 않는다.</li>
+<li><b>누구의 선호인가.</b> InstructGPT의 기준은 라벨러 약 40명과 그들이 받은 지침이다. 다른 문화나 전문 분야의 기준과 다를 수 있다.</li>
+</ul>
+<p class="cap">표 6. 학습하는 동안 지켜볼 지표</p>
+<div class="tw"><table><thead><tr><th>지표</th><th>정상적인 모습</th><th>의심할 신호와 대응</th></tr></thead><tbody>
+<tr><th>보상 모델 점수</th><td>빠르게 오르다 완만해진다</td><td>사람 평가는 그대로인데 점수만 오르면 과최적화다. 이전 체크포인트로 돌아간다</td></tr>
+<tr><th>KL 거리</th><td>천천히 늘다가 안정된다</td><td>갑자기 치솟으면 학습률을 낮추거나 β를 키운다</td></tr>
+<tr><th>평균 답 길이</th><td>크게 변하지 않는다</td><td>계속 늘면 길이 편향이다. 비교 데이터에서 길이의 영향을 확인한다</td></tr>
+<tr><th>답의 다양성(entropy)</th><td>서서히 줄어든다</td><td>급히 0에 가까워지면 같은 답만 반복하는 상태다. KL 벌점이나 entropy 보너스를 키운다</td></tr>
+<tr><th>별도 평가 점수</th><td>유지되거나 오른다</td><td>수학, 코드, 사실성이 떨어지면 정렬 비용이다. 해당 분야 데이터를 섞는다</td></tr>
+</tbody></table></div>
+<h3>점검 문제</h3>
+<ol>
+<li>보상 모델의 모든 점수에 10을 더하면 학습 결과가 바뀌는가?</li>
+<li>보상 모델 점수는 오르는데 사람 평가는 떨어진다. 무엇을 먼저 확인할까?</li>
+<li>PPO에서 옛 확률(logp_old)을 저장해 두는 이유는?</li>
+<li>답 길이가 두 배가 되면 생성 중 KV cache 읽기는 몇 배가 되는가?</li>
+<li>사내 RTL 생성 모델을 강화학습한다면 어떤 보상이 좋을까?</li>
+</ol>
+<div class="ans"><p><b>답.</b> (1) 바뀌지 않는다. RM 손실은 점수 차이만 보고, 강화학습에서도 critic이 예상치에 10을 더하면 이득이 같아진다. (2) 과최적화다. KL 거리와 답 길이의 추이를 보고, 그 전 체크포인트를 사람 평가로 비교한다. (3) 갱신한 모델이 답을 만들던 때와 얼마나 달라졌는지 비율로 재서 clip을 적용하기 위해서다. (4) 프롬프트가 짧으면 약 4배다. 토큰 수와 토큰마다 읽는 양이 모두 두 배가 되기 때문이다. 표 4처럼 프롬프트가 1,000토큰이면 답을 2,000토큰으로 늘릴 때 약 2.7배다. (5) 시뮬레이션 통과 여부 같은 검증 보상이 우선이다. 가독성처럼 자동으로 잴 수 없는 항목만 선호 보상으로 보완한다.</p></div>
+<h3>다음에 읽을 순서</h3>
+<ol>
+<li><b>InstructGPT 논문의 3장.</b> 세 단계를 원문으로 확인한다.</li>
+<li><b>Nathan Lambert의 RLHF Book.</b> 보상 모델, PPO, DPO의 유도와 구현을 한 권으로 볼 수 있고 무료다.</li>
+<li><b>DPO 논문의 4장.</b> 9장에서 줄여 쓴 유도를 따라가 본다.</li>
+<li><b>작은 모델로 실습.</b> Hugging Face의 TRL로 1B 안팎의 모델에 DPO를 먼저 돌리고, 그다음 GRPO를 돌린다. 보상 점수, KL, 답 길이를 함께 기록하면 6장의 현상을 직접 볼 수 있다.</li>
+</ol>
+<h3>참고 자료</h3>
+<ul class="ref">
+<li><a href="https://arxiv.org/abs/1706.03741">Deep Reinforcement Learning from Human Preferences</a>, Christiano 외, 2017 (1장)</li>
+<li><a href="https://arxiv.org/abs/1707.06347">Proximal Policy Optimization Algorithms</a>, Schulman 외, 2017 (5장)</li>
+<li><a href="https://arxiv.org/abs/2203.02155">Training Language Models to Follow Instructions with Human Feedback</a>(InstructGPT), Ouyang 외, 2022 (3~5장, 7장)</li>
+<li><a href="https://arxiv.org/abs/2210.10760">Scaling Laws for Reward Model Overoptimization</a>, Gao 외, 2022 (6장)</li>
+<li><a href="https://arxiv.org/abs/2212.08073">Constitutional AI</a>, Bai 외, 2022. <a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization</a>, Rafailov 외, 2023 (9장)</li>
+<li><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a>(GRPO), 2024. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a>, 2025 (9장)</li>
+<li><a href="https://arxiv.org/abs/1910.02054">ZeRO</a>, Rajbhandari 외, 2019. <a href="https://arxiv.org/abs/2405.11143">OpenRLHF</a>, 2024. <a href="https://arxiv.org/abs/2511.14617">Seer</a>, 2025 (8장)</li>
+<li><a href="https://openai.com/index/expanding-on-sycophancy/">Expanding on what we missed with sycophancy</a>, OpenAI, 2025 (10장)</li>
+<li><a href="https://arxiv.org/abs/2504.12501">Reinforcement Learning from Human Feedback</a>(RLHF Book), Nathan Lambert, 2026-02 판</li>
+</ul>
+</main>
+<script>
+(()=>{const ref=[0.3, 0.35, 0.34, 0.01],rm=[1.5, 1.0, -1.0, 3.0],tr=[2, 1, -1, -2],$=i=>document.getElementById(i),s=$('beta');
+const X=d=>46+d/2.2*606,Y=v=>14+(3.2-v)/5.4*236,f=v=>v.toFixed(2).replace('-','−');
+s.addEventListener('input',()=>{const b=10**((s.value-50)/50*(s.value<50?.85:.6)),w=ref.map((p,i)=>p*Math.exp(rm[i]/b)),z=w.reduce((a,c)=>a+c),q=w.map(x=>x/z);
+const sum=g=>q.reduce((a,p,i)=>a+p*g(i,p),0),d=Math.sqrt(Math.max(0,sum((i,p)=>p?Math.log(p/ref[i]):0))),r=sum(i=>rm[i]),t=sum(i=>tr[i]);
+q.forEach((p,i)=>{document.querySelector('[data-q="'+i+'"]').style.width=p*80+'%';document.querySelector('[data-e="'+i+'"]').textContent=(p*100).toFixed(0)+'%'});
+$('cx').setAttribute('d','M'+X(d)+' 14V250');[['c1',r],['c2',t]].forEach(([c,v])=>{$(c).setAttribute('cx',X(d));$(c).setAttribute('cy',Y(v))});
+$('rd').textContent='β = '+b.toFixed(2)+', √KL '+f(d)+', 보상 모델 점수 '+f(r)+', 실제 품질 '+f(t)})})();
+</script>
+</body>
+</html>
