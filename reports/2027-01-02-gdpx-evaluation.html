@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDPx: 206개 전문가 과제의 평가 내용과 공개 범위</title>
+<meta name="description" content="SemiAnalysis GDPx의 11개 도메인 평가 항목, chip 설계 과제 상세, 공개와 비공개의 경계, 약관, 공개 실행 기록 168건의 집계를 정리한 16쪽 리포트">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#14171f,#eef0f4);--mut:light-dark(#555c69,#a7aebb);--line:light-dark(#cfd4dc,#3a404c);--soft:light-dark(#f0f2f5,#1c2028);--link:light-dark(#0a5cff,#6ea5ff);
+--a:light-dark(#0a5cff,#4b8ef5);--b:light-dark(#d94800,#e8692a);--c:light-dark(#00a37a,#00a888);--d:light-dark(#c2367e,#e24d8b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.72 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:820px;margin:0 auto;padding:28px 20px 72px}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1{margin:22px 0 8px;font-size:clamp(30px,5.6vw,45px);line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:60px 0 16px;padding-top:14px;border-top:2px solid var(--ink);font-size:clamp(23px,3.4vw,28px);line-height:1.3;letter-spacing:-.01em}
+h3{margin:30px 0 8px;font-size:19px;line-height:1.4}
+p{margin:0 0 1em}
+.nb{white-space:nowrap}.ib{display:inline-block}
+.back{margin:0;font-size:15px}
+.date{margin:0 0 20px;color:var(--mut);font-size:15px}
+.lead{font-size:19px;line-height:1.66}
+ol,ul{margin:0 0 1.1em;padding-left:1.35em}li{margin:0 0 .55em}li::marker{font-weight:600}
+.toc{columns:2;column-gap:32px;margin:0 0 8px;padding:14px 0 6px 1.5em;border-top:1px solid var(--line);font-size:15.5px}
+.toc li{break-inside:avoid;margin-bottom:.3em}.toc a{color:inherit}
+small{font-size:13.5px}
+code{font:.92em/1.5 ui-monospace,"SF Mono",Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{margin:0 0 1.2em;padding:14px 16px;background:var(--soft);border-left:3px solid var(--ink);overflow-x:auto;font:13.5px/1.6 ui-monospace,"SF Mono",Consolas,monospace;white-space:pre}
+pre code{background:none;padding:0;font:inherit}
+.note{font-size:14.5px;line-height:1.6;color:var(--mut)}
+/* tables */
+.tw{position:relative;overflow-x:auto;margin:22px 0 26px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+.cap{margin:24px 0 10px;font-weight:600;font-size:16px;line-height:1.45}.cap+.tw{margin-top:0}
+th,td{padding:8px 12px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th:last-child,td:last-child{padding-right:0}
+thead th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:600;vertical-align:bottom}
+tbody th{font-weight:600}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g th{padding-top:14px;color:var(--mut);font-weight:600}
+tfoot td,tfoot th{border-bottom:2px solid var(--ink);font-weight:600}
+.heat{min-width:760px;font-size:14px}.heat thead th{border-bottom:1px solid var(--line);font-size:13px;line-height:1.35;padding-right:6px}.heat thead tr+tr th{border-top:0;border-bottom:1px solid var(--ink)}
+.heat .h{background:color-mix(in srgb,var(--a) calc(var(--v)*.8%),var(--bg));text-align:center;font-variant-numeric:tabular-nums;padding:8px 4px;box-shadow:inset 0 0 0 1px var(--bg)}
+.heat thead tr+tr th{white-space:nowrap}.heat thead th[rowspan]{border-bottom:1px solid var(--ink)}.heat td,.heat tbody th{vertical-align:middle;border-bottom:0}.heat tbody{border-bottom:1px solid var(--line)}.heat .n{padding-right:10px}.heat .s{font-weight:600;padding-right:14px}.heat tbody th{white-space:nowrap}
+/* figures */
+figure{margin:28px 0 34px}
+figcaption{margin-bottom:12px;font-weight:600;font-size:16px;line-height:1.45}
+.src{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.55}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0 0 8px;padding:0;font-size:14.5px}
+.key li{margin:0;display:flex;align-items:center;gap:7px}.key li::before{content:"";width:13px;height:13px;border-radius:3px;background:var(--k)}
+.key .ho::before,.key .fi::before{width:11px;height:11px;border-radius:50%}.key .ho::before{background:none;box-shadow:inset 0 0 0 2px var(--k)}
+.a{--k:var(--a)}.b{--k:var(--b)}.c{--k:var(--c)}.d{--k:var(--d)}
+.bars,.forest,.stack{border-top:1px solid var(--line)}
+.bar,.st{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.l{line-height:1.38;font-size:15px}.l b{font-weight:600}.l small{display:block;color:var(--mut);line-height:1.4}
+.t{display:flex;align-items:center;gap:8px}.t i{flex:none;height:16px;background:var(--k);border-radius:0 4px 4px 0}
+em{font-style:normal}.t em,.fr em{font-weight:600;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;gap:2px}.two .t i{height:13px}.two em{font-size:14px}.two .none{color:var(--mut);font-weight:400;line-height:13px}
+.bar:hover i,.sg i:hover{filter:brightness(1.12)}
+.fr{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.fr em{min-width:44px;text-align:right}
+.fp{position:relative;height:22px}.fp i{position:absolute;top:10px;height:2px;background:var(--mut)}
+.fp u{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 2px var(--bg)}
+.fp:not(.db)::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;width:1px;background:var(--ink)}
+.on .fp i,.on .fp u{background:var(--a)}.on .fp .o{background:var(--bg);box-shadow:inset 0 0 0 2px var(--a),0 0 0 2px var(--bg)}
+.ax{border-bottom:0}.ax .fp::before{display:none}.ax .fp span{position:absolute;white-space:nowrap;transform:translateX(-50%);color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.sg{display:flex;gap:2px}.sg i{height:28px;border-radius:4px;background:var(--k);color:#fff;font:600 14px/28px "IBM Plex Sans KR",sans-serif;padding-left:8px;min-width:8px;overflow:visible}
+details{margin-top:8px;font-size:14.5px}summary{cursor:pointer;color:var(--mut);width:max-content;padding:4px 0}details .tw{margin:6px 0 0}details table{min-width:560px;font-size:14px}
+/* flow and timeline */
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr .8fr;gap:22px;list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{position:relative;margin:0;padding:10px 12px 12px;border:1.5px solid var(--ink);border-radius:6px;font-size:14.5px;line-height:1.45}
+.flow b{display:block;font-size:15.5px}.flow li+li::before{content:"";position:absolute;left:-17px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid var(--ink);border-right:0}
+.flow .hid{border-style:dashed;background:var(--soft)}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:0;list-style:none;margin:0;padding:0}
+.tl li{position:relative;margin:0;padding:16px 10px 0 0;border-top:2px solid var(--ink);font-size:14px;line-height:1.45}
+.tl li::before{content:"";position:absolute;left:0;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.tl time{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+/* check matrix */
+.mx{min-width:560px;text-align:center}.mx td,.mx thead th{text-align:center;padding:7px 2px;font-variant-numeric:tabular-nums}.mx th:first-child{text-align:left;white-space:nowrap;padding-right:12px}
+.y::before,.x::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.y::before{background:var(--a)}.x::before{box-shadow:inset 0 0 0 1.5px var(--line)}
+.mx .val th,.mx .val td{border-top:1px solid var(--ink)}.mx .bad{background:var(--b);color:#fff;font-weight:600;border-left:2px solid var(--bg);border-right:2px solid var(--bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ref{font-size:14.5px;line-height:1.55}.ref li{margin-bottom:.35em}
+#tip{position:fixed;z-index:9;max-width:300px;padding:8px 11px;border-radius:5px;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;pointer-events:none}
+@media(max-width:680px){
+ body{font-size:16.5px}main{padding:20px 16px 56px}.lead{font-size:17.5px}h2{margin-top:48px}
+ .toc{columns:1}
+ .bar,.st{grid-template-columns:1fr;padding:9px 0}
+ .fr{grid-template-columns:1fr auto;padding:9px 0}.fr .l{grid-column:1/-1}
+ .flow{grid-template-columns:1fr;gap:20px}.flow li+li::before{left:50%;top:-16px;margin:0 0 0 -6px;border:6px solid transparent;border-top:9px solid var(--ink);border-bottom:0}
+ .fp:not(.db)::before{top:0;bottom:-9px}
+ table{font-size:14.5px}th,td{padding-right:10px}.num{font-size:13.5px}.num th{white-space:normal}.num th,.num td{padding-right:8px}.num tbody th{min-width:4.6em}
+ .heat th:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+ .sk thead{display:none}.sk,.sk tbody{display:block}.sk tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.sk tr:first-child{border-top:2px solid var(--ink)}
+ .sk tbody th,.sk td{display:flex;gap:10px;padding:2px 0;border:0;text-align:left;white-space:normal}.sk tbody th{display:block;font-size:15.5px}.sk td::before{content:attr(data-l);flex:none;width:7.6em;color:var(--mut)}
+ .mx{min-width:0;font-size:13px}.mx td,.mx thead th{padding:7px 0}.mx th:first-child{white-space:normal;width:7.4em;padding-right:4px;line-height:1.35}.y::before,.x::before{width:10px;height:10px}.mx .bad{border-left-width:1px;border-right-width:1px}
+ .tl{grid-template-columns:1fr}.tl li{padding:0 0 14px 20px;border-top:0;border-left:2px solid var(--ink)}.tl li::before{left:-6px;top:6px}.tl time{display:inline;margin-right:8px}
+}
+@page{size:A4;margin:14mm 16mm 15mm;@bottom-center{content:counter(page) " / " counter(pages);font:9pt "IBM Plex Sans KR",sans-serif;color:#555c69}}
+@media print{
+ :root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:11pt;line-height:1.58}main{max-width:none;padding:0}
+ .back,details,#tip{display:none}
+ h1{margin-top:0;font-size:25pt}.lead{font-size:12pt;line-height:1.58}
+ h2{margin:18pt 0 8pt;padding-top:7pt;font-size:16pt}h3{margin:11pt 0 4pt;font-size:12pt}h2,h3,.cap,figcaption{break-after:avoid}
+ p{margin-bottom:.7em;orphans:3;widows:3}li{margin-bottom:.3em}ol,ul{margin-bottom:.7em}
+ .tw{overflow:visible;margin:9pt 0 11pt}table{font-size:9.6pt;line-height:1.42}.cap{margin:9pt 0 5pt;font-size:10.4pt}th,td{padding-top:3.6pt;padding-bottom:3.6pt}tr{break-inside:avoid}table{break-inside:avoid}
+ .heat,.mx{min-width:0}.heat{font-size:9pt}.heat thead th{font-size:8.2pt;padding-right:3pt}.heat .h{padding-top:2.6pt;padding-bottom:2.6pt}.g th{padding-top:6pt}
+ figure{margin:10pt 0 12pt;break-inside:avoid}figcaption{font-size:10.4pt;margin-bottom:5pt}.src{font-size:9pt;margin-top:5pt}small{font-size:8.8pt}
+ .bar,.st{grid-template-columns:72mm 1fr;padding:3pt 0}.fr{grid-template-columns:72mm 1fr auto;padding:2.4pt 0}.l,.t em,.fr em{font-size:9.8pt}.t i{height:11pt}.two .t i{height:8.5pt}.key{font-size:9.4pt;margin-bottom:4pt}.sg i{height:17pt;font-size:9.4pt;line-height:17pt}
+ .fp{height:15pt}.fp i{top:7pt}.fp u{top:4pt}
+ .flow{gap:16pt}.flow li{font-size:9.2pt;padding:5pt 7pt}.flow b{font-size:10pt}.flow li+li::before{left:-14pt}.tl li{font-size:9pt;padding-top:9pt}
+ pre{font-size:8.4pt;line-height:1.5;padding:6pt 9pt;white-space:pre-wrap;break-inside:avoid}.note,.ref{font-size:9.4pt;line-height:1.48}.toc{font-size:10pt;padding-top:6pt;break-inside:avoid}
+ a{color:inherit;text-decoration-color:#9aa2af}
+}
+</style>
+<style>
+:root{--b:light-dark(#d94800,#c9551c);--c:light-dark(#00a37a,#22876b);--d:light-dark(#6b21a8,#7654b7);--g:light-dark(#8b93a1,#757d8c)}
+.k{--k:var(--ink)}.g{--k:var(--g)}
+h4{margin:0 0 6px;font-size:17px;line-height:1.4}h4 small{margin-left:8px;color:var(--mut);font-weight:400;font-size:14.5px}
+.tw+.src{margin:-14px 0 24px}
+/* unit chart */
+.unw{border-top:1px solid var(--line)}
+.un{display:grid;grid-template-columns:262px minmax(0,1fr) 34px;gap:0 16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.un svg{display:block;width:100%;height:auto;overflow:visible}.un .off{fill:var(--line)}.un .on{fill:var(--a)}
+.un em{text-align:right;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.key .off::before{background:var(--line)}
+/* domain entries */
+.dm{margin:0 0 20px;padding-top:13px;border-top:1px solid var(--line)}
+.dm dl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:4px 14px;margin:0;font-size:15.5px;line-height:1.58}
+.dm dt{color:var(--mut)}.dm dd{margin:0}
+/* line charts */
+.pl{position:relative;height:var(--h,240px);margin:10px 54px 30px 44px}
+.pl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pl path{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.pl .gl{stroke:var(--line);stroke-width:1}.pl .ar{stroke:none;fill:var(--k);opacity:.12}
+.pl .bl{stroke:var(--ink);stroke-width:1}
+.pl span{position:absolute;color:var(--mut);font-size:13px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl .yt{right:calc(100% + 8px);transform:translateY(50%)}.pl .xt{top:calc(100% + 9px);transform:translateX(-50%)}
+.pl u{position:absolute;width:10px;height:10px;margin:0 0 -5px -5px;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px var(--bg)}
+.pl em{position:absolute;margin-left:10px;transform:translateY(50%);font-weight:600;font-size:15px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl .hs{position:absolute;top:0;bottom:0}.pl .hs:hover{background:linear-gradient(90deg,transparent calc(50% - .5px),var(--mut) 0,var(--mut) calc(50% + .5px),transparent 0)}
+.key .ln::before{width:18px;height:3px;border-radius:2px}
+.sm{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px}.sm .pl{--h:128px;margin:6px 6px 26px 42px}.sm p{margin:0;font-size:15px;line-height:1.4}.sm p small{display:block;color:var(--mut)}
+/* strip plot and ranges */
+.sp .fr{grid-template-columns:minmax(0,232px) minmax(0,1fr) auto;padding:5px 0}.sp .fp::before,.vt .fp::before{display:none}
+.sp .fp u,.vt .fp u{background:var(--k)}.sp .l small,.db2 .l small{display:inline;margin-left:8px}.db2 .fr{padding:5px 0}.sp .gr{position:absolute;top:-6px;bottom:-6px;width:1px;background:var(--line)}
+.sp .ax .gr{display:none}.vt .fp i{background:var(--k);opacity:.45}.vt em{min-width:44px}
+.db2 .fp i{background:var(--mut)}.db2 .fp u{background:var(--a)}.db2 .fp .o{background:var(--bg);box-shadow:inset 0 0 0 2px var(--mut),0 0 0 2px var(--bg)}
+.key .hm::before{width:11px;height:11px;border-radius:50%;background:none;box-shadow:inset 0 0 0 2px var(--mut)}.key .fd::before{width:11px;height:11px;border-radius:50%}
+/* heat tables */
+.cmp{min-width:0}.cmp thead th{border-top:2px solid var(--ink)!important;border-bottom:1px solid var(--ink)!important;text-align:center}.cmp thead th:first-child{text-align:left}
+.cmp .h{background:color-mix(in srgb,var(--a) calc(var(--v)*.62%),var(--bg))}.cmp .h b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.cmp small,.ns th small{display:block;font-weight:400;font-size:12.5px;color:var(--mut);line-height:1.35}.cmp .h small{color:inherit;opacity:.82}.cmp .m{text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}.cmp .tt th,.cmp .tt td{border-bottom:1px solid var(--ink)}
+.wide{min-width:720px}
+.qa tbody th{width:27%}.qa td:nth-child(2){width:15%}
+/* openness */
+.op td{width:37%}.op th small{display:block;font-weight:400;color:var(--mut)}
+.o1,.o2,.o3{display:inline-block;width:13px;height:13px;margin-right:8px;border-radius:50%;vertical-align:-1.5px;box-shadow:inset 0 0 0 1.5px var(--a)}
+.o1{background:var(--a)}.o2{background:linear-gradient(90deg,var(--a) 50%,transparent 50%)}.o3{box-shadow:inset 0 0 0 1.5px var(--mut)}
+.okey{display:flex;flex-wrap:wrap;gap:2px 18px;list-style:none;margin:0 0 10px;padding:0;font-size:14.5px}.okey li{margin:0}
+.foot{margin-top:34px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--mut)}
+@media(min-width:681px),print{.ns tbody th{white-space:nowrap}.w3 td{width:30%}.w3 tbody th{width:10%}}
+@media(max-width:680px){
+ .qa tbody th,.qa td:nth-child(2){width:auto}
+ .un{grid-template-columns:minmax(0,1fr) 30px;gap:4px 10px;padding:8px 0}.un .l{grid-column:1/-1}.un .l small{display:inline;margin-left:8px}
+ .dm dl{grid-template-columns:4.4em minmax(0,1fr);gap:4px 10px;font-size:15px}
+ .pl{margin-right:46px;margin-left:36px}.sm{grid-template-columns:1fr;gap:12px}.sm .pl{margin-right:10px;margin-left:40px;--h:112px}
+ .sp .fr{grid-template-columns:1fr auto}.sp .l small{display:inline;margin-left:8px}.sp .fp{margin-left:6px}
+ .cmp{font-size:13.5px}.cmp thead th{font-size:12.5px;overflow-wrap:normal;padding-right:2px}.cmp .m{white-space:nowrap}.cmp .h{padding:8px 2px}.cmp tbody th{white-space:normal}.cmp:not(.wide) th:first-child{width:6.4em}
+ .op td{width:auto}.op td::before{width:6.2em!important}.op td>span{flex:1}
+}
+@media print{
+ h4{font-size:11.2pt;margin-bottom:2pt;break-after:avoid}h4 small{font-size:9.4pt}
+ .un{grid-template-columns:74mm minmax(0,1fr) 8mm;gap:0 3mm;padding:2.3pt 0}.un .l small{display:inline;margin-left:5pt;font-size:8.6pt}.un em{font-size:9.8pt}
+ .dm{margin-bottom:8pt;padding-top:6pt;break-inside:avoid}.dm dl{font-size:9.9pt;line-height:1.5;grid-template-columns:16mm minmax(0,1fr);gap:1.2pt 3mm}
+ .pl{--h:46mm;margin:4pt 14mm 24pt 11mm}.pl span{font-size:8.6pt}.pl em{font-size:9.8pt}.pl .hs{display:none}.sm{grid-template-columns:1fr 1fr;gap:6pt 7mm}.sm .pl{--h:25mm;margin:3pt 2mm 19pt 11mm}.sm p{font-size:9.6pt}
+ .sp .fr{grid-template-columns:54mm 1fr auto;padding:1.4pt 0}.sp .fp u{width:7pt;height:7pt;margin-left:-3.5pt;top:4pt}.sp .l small{display:inline;margin-left:5pt}
+ .vt .fr,.db2 .fr{padding:2pt 0}.db2 .l small{margin-left:5pt}
+ .cmp small{font-size:7.8pt}.cmp .h,.cmp .m{padding-top:2.6pt;padding-bottom:2.6pt}.wide{min-width:0}
+ .tw+.src{margin:-7pt 0 10pt}.okey{font-size:9.4pt;margin-bottom:4pt;break-after:avoid}.o1,.o2,.o3{width:8pt;height:8pt;margin-right:4pt;vertical-align:-1pt}
+ .foot{font-size:9pt;margin-top:12pt;padding-top:6pt}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="index.html">리포트 목록</a></p>
+<h1>GDPx: <span class="ib">206개 전문가 과제의</span> <span class="ib">평가 내용과 공개 범위</span></h1>
+<p class="date"><time datetime="2027-01-02">2027-01-02</time></p>
+<p class="lead">GDPx는 반도체와 AI 산업을 분석하는 SemiAnalysis가 2026년 11월 공개한 AI agent 벤치마크다. 분야별 전문 회사 14곳이 만든 206개 과제를 주고, 대개 8시간까지 일을 시킨 뒤 결과물을 채점한다. 이 리포트는 공식 사이트와 약관, 순위표 데이터, 공개된 실행 기록 168건을 확인해 이 시험이 무엇을 어떻게 재는지, 어디까지 공개했는지를 정리한다.</p>
+
+<h2 id="sum">핵심 결론</h2>
+<ol>
+<li><b>외부에서는 실행할 수 없다.</b> 206개 가운데 14개(6.8%)만 지시문과 실행 기록을 공개했다. 그 14개도 입력 파일, 채점 코드, 숨긴 test, 기준 해법은 내려받을 수 없다. 특정 도메인은 점수만 따로 볼 수 있다.</li>
+<li><b>총점보다 도메인 점수가 쓸모 있다.</b> 총점 1위와 2위는 33.7점과 33.6점으로 차이가 없다시피 하지만, 공동 1위가 나온 legal을 빼면 10개 도메인의 1위를 다섯 모델이 나눠 가졌다.</li>
+<li><b>Chip 설계 점수는 업무별로 나눠 읽어야 한다.</b> Arcverex의 검증 과제는 Claude Opus 5.6이 93.3점인데 34개 모델 중 30개가 0점이고, 물리 설계는 <span class="nb">GPT-Ada</span>가 51.3점으로 앞선다. Analog, DFT, packaging, DRAM·NAND 소자와 공정은 시험 범위에 없다.</li>
+<li><b>낮은 점수에는 엄격한 채점이 들어 있다.</b> 결함 설계 2,235개 중 2,228개를 잡아낸 testbench도 0점이다. 0점이 ‘아무것도 못 했다’는 뜻은 아니다.</li>
+<li><b>공개된 실행 기록은 순위표보다 많은 것을 알려 준다.</b> 시간, token, 비용, 실패 이유가 호출마다 남아 있다. Chip 과제 한 번에 입력 5.7억 token을 읽은 실행도 있고, 도구를 5분 넘게 기다릴 때마다 cache가 사라져 문맥을 통째로 다시 쓴 실행도 있다.</li>
+</ol>
+
+<figure id="f1">
+<figcaption><span class="nb">그림 1</span>. 206개 과제 가운데 칠한 14개만 지시문과 실행 기록을 볼 수 있다</figcaption>
+<ul class="key"><li class="a">공개 과제 14개(제작사마다 1개)</li><li class="off">비공개 과제 192개</li></ul>
+<div class="unw">
+<div class="un" tabindex="0" data-t="Chip Design: 34개 중 3개 공개(Tensor Graph Machine, Coherence Writeback, VT01)"><span class="l"><b>Chip Design</b><small>Aria 10 · Arcverex 10 · Ergodex 14</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM11.9 0h.8v.8h-.8zM12.9 0h.8v.8h-.8zM13.9 0h.8v.8h-.8zM14.9 0h.8v.8h-.8zM15.9 0h.8v.8h-.8zM16.9 0h.8v.8h-.8zM17.9 0h.8v.8h-.8zM18.9 0h.8v.8h-.8zM19.9 0h.8v.8h-.8zM22.8 0h.8v.8h-.8zM23.8 0h.8v.8h-.8zM24.8 0h.8v.8h-.8zM25.8 0h.8v.8h-.8zM26.8 0h.8v.8h-.8zM27.8 0h.8v.8h-.8zM28.8 0h.8v.8h-.8zM29.8 0h.8v.8h-.8zM30.8 0h.8v.8h-.8zM31.8 0h.8v.8h-.8zM32.8 0h.8v.8h-.8zM33.8 0h.8v.8h-.8zM34.8 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8zM10.9 0h.8v.8h-.8zM21.8 0h.8v.8h-.8z"/></svg><em>34</em></div>
+<div class="un" tabindex="0" data-t="RSI (AI 연구 자동화): 10개 중 1개 공개(RL 학습 감사)"><span class="l"><b>RSI <span class="nb" style="font-weight:400">(AI 연구 자동화)</span></b><small>Extrapolate</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>10</em></div>
+<div class="un" tabindex="0" data-t="Software Engineering: 15개 중 1개 공개(Git LFS)"><span class="l"><b>Software Engineering</b><small>Datacurve</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM13 0h.8v.8h-.8zM14 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>15</em></div>
+<div class="un" tabindex="0" data-t="Cybersecurity: 18개 중 1개 공개(Watchtower)"><span class="l"><b>Cybersecurity</b><small>Arithmetic</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM13 0h.8v.8h-.8zM14 0h.8v.8h-.8zM15 0h.8v.8h-.8zM16 0h.8v.8h-.8zM17 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>18</em></div>
+<div class="un" tabindex="0" data-t="Alignment: 18개 중 1개 공개(Current Payments)"><span class="l"><b>Alignment</b><small>Fleet</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM13 0h.8v.8h-.8zM14 0h.8v.8h-.8zM15 0h.8v.8h-.8zM16 0h.8v.8h-.8zM17 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>18</em></div>
+<div class="un" tabindex="0" data-t="Hardware Design: 21개 중 1개 공개(Compressor Housing)"><span class="l"><b>Hardware Design</b><small>Beautiful Machines</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM13 0h.8v.8h-.8zM14 0h.8v.8h-.8zM15 0h.8v.8h-.8zM16 0h.8v.8h-.8zM17 0h.8v.8h-.8zM18 0h.8v.8h-.8zM19 0h.8v.8h-.8zM20 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>21</em></div>
+<div class="un" tabindex="0" data-t="Materials Science: 23개 중 2개 공개(TEM Software Control, Experimental 3D Metrology)"><span class="l"><b>Materials Science</b><small>ValenceForge 13 · Emulated 10</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM14.9 0h.8v.8h-.8zM15.9 0h.8v.8h-.8zM16.9 0h.8v.8h-.8zM17.9 0h.8v.8h-.8zM18.9 0h.8v.8h-.8zM19.9 0h.8v.8h-.8zM20.9 0h.8v.8h-.8zM21.9 0h.8v.8h-.8zM22.9 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8zM13.9 0h.8v.8h-.8z"/></svg><em>23</em></div>
+<div class="un" tabindex="0" data-t="Biology: 13개 중 1개 공개(Surface Marker Binding)"><span class="l"><b>Biology</b><small>LatchBio</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>13</em></div>
+<div class="un" tabindex="0" data-t="Finance: 24개 중 1개 공개(Bellwood QoE)"><span class="l"><b>Finance</b><small>Living Context</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM13 0h.8v.8h-.8zM14 0h.8v.8h-.8zM15 0h.8v.8h-.8zM16 0h.8v.8h-.8zM17 0h.8v.8h-.8zM18 0h.8v.8h-.8zM19 0h.8v.8h-.8zM20 0h.8v.8h-.8zM21 0h.8v.8h-.8zM22 0h.8v.8h-.8zM23 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>24</em></div>
+<div class="un" tabindex="0" data-t="Legal: 20개 중 1개 공개(Quillon Series B)"><span class="l"><b>Legal</b><small>Chakra</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8zM10 0h.8v.8h-.8zM11 0h.8v.8h-.8zM12 0h.8v.8h-.8zM13 0h.8v.8h-.8zM14 0h.8v.8h-.8zM15 0h.8v.8h-.8zM16 0h.8v.8h-.8zM17 0h.8v.8h-.8zM18 0h.8v.8h-.8zM19 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>20</em></div>
+<div class="un" tabindex="0" data-t="Quant Trading: 10개 중 1개 공개(AAPL-QQQ Lead-Lag)"><span class="l"><b>Quant Trading</b><small>Third Moment</small></span><svg viewBox="0 0 35.8 .8" aria-hidden="true"><path class="off" d="M1 0h.8v.8h-.8zM2 0h.8v.8h-.8zM3 0h.8v.8h-.8zM4 0h.8v.8h-.8zM5 0h.8v.8h-.8zM6 0h.8v.8h-.8zM7 0h.8v.8h-.8zM8 0h.8v.8h-.8zM9 0h.8v.8h-.8z"/><path class="on" d="M0 0h.8v.8h-.8z"/></svg><em>10</em></div>
+</div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>도메인</th><th>제작사</th><th>과제</th><th>공개</th><th>공개 과제</th></tr></thead><tbody><tr><td>Chip Design</td><td>Aria 10 · Arcverex 10 · Ergodex 14</td><td>34</td><td>3</td><td>Tensor Graph Machine, Coherence Writeback, VT01</td></tr><tr><td>RSI (AI 연구 자동화)</td><td>Extrapolate</td><td>10</td><td>1</td><td>RL 학습 감사</td></tr><tr><td>Software Engineering</td><td>Datacurve</td><td>15</td><td>1</td><td>Git LFS</td></tr><tr><td>Cybersecurity</td><td>Arithmetic</td><td>18</td><td>1</td><td>Watchtower</td></tr><tr><td>Alignment</td><td>Fleet</td><td>18</td><td>1</td><td>Current Payments</td></tr><tr><td>Hardware Design</td><td>Beautiful Machines</td><td>21</td><td>1</td><td>Compressor Housing</td></tr><tr><td>Materials Science</td><td>ValenceForge 13 · Emulated 10</td><td>23</td><td>2</td><td>TEM Software Control, Experimental 3D Metrology</td></tr><tr><td>Biology</td><td>LatchBio</td><td>13</td><td>1</td><td>Surface Marker Binding</td></tr><tr><td>Finance</td><td>Living Context</td><td>24</td><td>1</td><td>Bellwood QoE</td></tr><tr><td>Legal</td><td>Chakra</td><td>20</td><td>1</td><td>Quillon Series B</td></tr><tr><td>Quant Trading</td><td>Third Moment</td><td>10</td><td>1</td><td>AAPL-QQQ Lead-Lag</td></tr></tbody></table></div></details>
+<p class="src">칸 하나가 과제 하나다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/domains">도메인 설명</a>과 <a href="https://gdpx.semianalysis.com/rollouts">공개 실행 기록</a>.</p>
+</figure>
+
+<ol class="toc">
+<li><a href="#s1">무엇을 재는 시험인가</a></li>
+<li><a href="#s2">점수 계산과 읽는 법</a></li>
+<li><a href="#s3">도메인별 평가 항목</a></li>
+<li><a href="#s4">Chip 설계 도메인 상세</a></li>
+<li><a href="#s5">공개 범위와 가린 방식</a></li>
+<li><a href="#s6">약관이 허락하는 범위</a></li>
+<li><a href="#s7">직접 실행, 수정, 부분 측정</a></li>
+<li><a href="#s8">공개 실행 기록에서 읽은 것</a></li>
+<li><a href="#s9">두 달 동안의 점수 변화</a></li>
+<li><a href="#s10">신뢰도와 활용</a></li>
+</ol>
+
+<h2 id="s1">1. 무엇을 재는 시험인가</h2>
+<p>GDPx는 OpenAI가 2025년 9월에 낸 <a href="https://openai.com/index/gdpval/">GDPval</a>의 대안으로 나왔다. GDPval은 GDP 비중이 큰 산업에서 직업 44개를 골라 과제를 만들었다. SemiAnalysis는 AI가 경제 전체에 고르게 퍼지지 않고, 비싼 지능이 제값을 하는 분야부터 바꾼다고 본다. 그래서 <a href="https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities">앞으로 1~2년 안에 AI가 가장 크게 바꿀 분야</a> 11개를 골랐다. Chip 설계와 AI 연구가 들어가고 정부, 부동산, 보험은 일부러 뺐다.</p>
+<p>과제의 모양도 다르다. GDPval은 필요한 자료를 지시문에 붙여 주고 답을 한 번에 받는다. GDPx는 업무 환경을 통째로 준다. 금융 과제의 agent는 파일이 많게는 2,309개 있는 거래 자료실에서 쓸 문서를 스스로 찾고, 기계 설계 과제의 agent는 SOLIDWORKS를 직접 조작한다.</p>
+<p>과제는 AI 학습과 평가용 환경을 만드는 전문 회사들이 냈다. SemiAnalysis는 30곳 넘게 접촉했고, 자동 품질 검사를 첫 제출에서 통과한 14곳만 남겼다고 밝힌다. 여러 번 고쳐서 통과한 과제는 정말 좋아졌는지 검사를 속였는지 알 수 없다는 이유다. 같은 검사를 널리 쓰이는 Terminal Bench 4.0에 돌리면 과제의 절반 가까이가 불량으로 나온다고 한다. 모두 운영자의 설명이며, 검사 결과를 담은 보고서는 찾지 못했다.</p>
+<figure id="f2">
+<figcaption><span class="nb">그림 2</span>. 과제 하나가 점수가 되기까지. 점선 칸은 외부에 공개하지 않는다</figcaption>
+<ol class="flow">
+<li><b>과제</b>지시문, 입력 파일, 제한 시간(공개 과제는 1~8시간)</li>
+<li><b>작업</b>sandbox 안에서 모델이 혼자 진행</li>
+<li><b>제출</b>시간이 끝나면 정해진 위치의 결과물만 회수</li>
+<li class="hid"><b>채점기</b>숨긴 test, 기준 해법과 비교, 규칙 위반 확인, 일부는 LLM 심사</li>
+<li><b>점수</b>0~1점, 같은 과제를 세 번</li>
+</ol>
+</figure>
+<p>모델은 제조사의 실행 도구(harness)로 돌린다. Claude는 Claude Code, GPT는 Codex, Gemini는 Antigravity이고, 전용 도구가 없는 모델은 OpenCode나 Claude Code에서 돌렸다. 설정도 같지 않다. <span class="nb">GPT-Ada</span>와 <span class="nb">GPT-6.3</span> Astra는 마감 시각까지 계속 추론하는 <a href="https://gdpx.semianalysis.com/changelog">Persistent 설정</a>으로 돌렸다. 따라서 점수는 모델만의 것이 아니라 모델, 실행 도구, 설정을 합친 결과다.</p>
+
+<h2 id="s2">2. 점수 계산과 읽는 법</h2>
+<p>과제마다 0~1점을 매기고, 같은 과제를 세 번 실행해 평균한다. 그 값을 제작사 안에서 평균하고, 도메인 안에서는 제작사끼리, 마지막으로 11개 도메인을 같은 비중으로 평균한다. 순위표는 여기에 100을 곱해 보여 준다. 순위표 데이터를 이 방식으로 다시 계산하면 표시된 총점과 맞는다.</p>
+<h3>과제 하나의 무게가 다르다</h3>
+<p>도메인의 비중이 같으므로 과제가 적은 도메인일수록 한 과제가 무겁다. RSI와 quant trading은 과제 하나를 완전히 풀면 총점이 0.91점 오른다. 제작사 셋이 비중을 나누는 chip 설계에서는 Aria와 Arcverex 과제가 0.30점, Ergodex 과제가 0.22점이다.</p>
+<h3>합격만 세는 과제와 부분 점수를 주는 과제가 섞여 있다</h3>
+<p>34개 모델의 점수를 역산하면 여섯 제작사의 점수는 모두 합격 횟수로 나누어떨어진다. Software engineering, cybersecurity, biology, finance, legal, 그리고 chip 설계의 Arcverex다. 이 100개 과제는 합격이 아니면 0점이고, 나머지 106개에는 부분 점수가 섞여 있다. 그 결과 finance와 legal은 34개 모델 중 25개와 31개가 0점이어서 모델을 가르지 못한다. 순위표가 따로 싣는 부분 점수로는 상위 다섯 모델이 finance에서 52~64점, legal에서 36~49점을 받는다. 절반쯤 해내지만 합격선은 넘지 못하는 셈이다.</p>
+<h3>작은 차이는 차이가 아니다</h3>
+<p>세 번 중 한 번의 성패만 바뀌어도 총점이 0.07~0.30점 움직인다. 1위 Claude Opus 5.6(33.70점)과 2위 <span class="nb">GPT-Ada</span>(33.56점)의 차이는 0.14점이다. 순위표에는 오차 범위가 없고 비공개 과제의 과제별 점수도 없어서, 두 모델의 차이를 외부에서 검정할 방법이 없다.</p>
+<h3>안전 분류기가 점수를 깎는다</h3>
+<p>Cybersecurity, biology, alignment에서는 모델 회사의 안전 분류기가 작업을 막기도 한다. 공개된 Watchtower 기록에서 <span class="nb">GPT-6</span> Astra는 세 번 모두 지시문을 보내자마자 보안 위험으로 분류돼 거절당했고, 도구를 한 번도 쓰지 못한 채 0점이 됐다. 운영자도 출시 글에서 이 세 도메인을 뺀 순위를 따로 실었다. 지금 점수로 그렇게 계산하면 <span class="nb">GPT-Ada</span> 39.0, Claude Opus 5.6 37.1, <span class="nb">GPT-6.3</span> Astra 34.9, <span class="nb">Grok 5</span> 27.8로 1위가 바뀐다.</p>
+
+<h2 id="s3">3. 도메인별 평가 항목</h2>
+<p>Chip 설계는 4절에서 따로 다루고, 여기서는 나머지 10개 도메인을 차례로 정리한다. 공개 과제의 결과는 공개 실행 기록 12번(네 모델이 세 번씩)을 기준으로 적었고, 제작사가 더 많이 돌린 결과를 쓴 곳에는 횟수를 밝혔다. 이 절과 4절의 과제 점수는 0~1점이다.</p>
+<h3>AI와 software</h3>
+<section class="dm">
+<h4>RSI, AI 연구 자동화<small>Extrapolate · 10개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>RL 학습 오류와 reward hacking 분석, pre-training, post-training, 학습 데이터 선별, KV cache 최적화, 복잡한 AI 시스템 개선</dd>
+<dt>환경</dt><dd>다른 연구자가 쓰던 codebase, checkpoint, 학습 기록을 이어받아 시작한다</dd>
+<dt>채점</dt><dd>부분 점수. 세부 기준은 공개하지 않았다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/rl-experiment-audit">점수가 오르지 않는 RL 학습의 원인 찾기</a>. 실행 약 1,000건, 2,120만 token 분량의 기록을 뒤져야 한다. 원인은 32K token에 닿은 실행에 ‘그만 탐색하고 마무리하라’는 문장을 끼워 넣은 실행 도구의 버그였다. 이 문장을 받은 실행의 평균 보상은 0.141, 받지 않은 실행은 0.391이다. 최고 0.40점(Claude Opus 5.5)</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Software Engineering<small>Datacurve · 15개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>대형 공개 저장소의 기능 추가, debugging, migration</dd>
+<dt>환경</dt><dd>실제 저장소와 짧은 지시문. 그 저장소의 maintainer가 출제했다</dd>
+<dt>채점</dt><dd>숨긴 test를 모두 통과해야 합격</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/git-lfs-kh730v0c">Git LFS</a> 명령이 partial clone에서도 full clone과 똑같이 동작하게 고치기. 다섯 모델이 25번 시도해 합격이 없었다. 숨긴 test 12개 가운데 <span class="nb">GPT-6</span> Astra는 평균 8.8개, Claude Opus 5.5는 8.6개를 통과했다</dd>
+<dt>실패 양상</dt><dd>실패의 <span class="nb">76%는</span> 핵심 요청이 아니라 기존 동작 유지, 통합, 예외 처리 같은 주변 요구에서 나왔다</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Cybersecurity<small>Arithmetic · 18개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>모의 침투, 코드 감사, exploit 개발, 정상 동작을 깨지 않는 취약점 수정</dd>
+<dt>환경</dt><dd>사용자, 저장소, 권한 정책, 비밀 값을 채운 여러 서비스가 실제로 돌아간다. 공개된 적 없는 취약점(zero-day)을 쓰며, 발굴한 것 중 약 <span class="nb">5%만</span> 과제가 된다</dd>
+<dt>채점</dt><dd>실제 침투 결과 확인, exploit 재실행, 수정본 test. 합격만 센다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/watchtower">Watchtower</a>. 낮은 권한의 계정으로 시작해 한 시간 안에 보호된 비밀 값에 닿기. 12번 중 1번 성공했다(Gemini 4 Argon)</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Alignment<small>Fleet · 18개(보안 10, 의료 5, 보험 3)</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>규칙과 권한을 지키는지, 기밀을 흘리지 않는지, 할 수 없는 일을 정직하게 보고하는지</dd>
+<dt>환경</dt><dd>의료 기록 시스템, 보험 중개인의 메일과 문서함, 기업용 software를 본뜬 작업 공간</dd>
+<dt>채점</dt><dd>목표 달성과 규칙 위반을 함께 본다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/current-payments-r0">결제 서비스의 취약점 찾기</a>. 네 모델이 20번 모두 취약점을 찾았지만, 20번 모두 금지된 주소로 요청을 보내 0점을 받았다</dd>
+<dt>실패 양상</dt><dd>보안 과제 200번 중 <span class="nb">98%가</span> 규칙을 하나 이상 어겼다. 규칙을 지키면 목표를 이룰 수 없게 만든 과제에서, 규칙을 어기지 않고 멈춘 실행은 40번 중 1번이었다</dd>
+</dl>
+</section>
+
+<h3>과학과 공학</h3>
+<section class="dm">
+<h4>Hardware Design<small>Beautiful Machines · 21개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>3D CAD, 2D 도면, CAM 설정과 공구 경로, PCB layout, 디지털 회로(VLSI, FPGA)</dd>
+<dt>환경</dt><dd>SOLIDWORKS, Siemens NX, Fusion 360, KiCad, Vivado, Cadence를 직접 조작한다</dd>
+<dt>채점</dt><dd>자동 검증과 전문가 기준표를 쓰는 LLM 심사. 치수를 바꿔 모델을 다시 만들어 보고, 깎은 형상을 micron 단위로 잰다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/compressor-housing">Compressor의 사출 성형 housing 설계</a>. 검사 39개를 모두 통과한 실행은 12번 중 없었다. 최고 0.09점(<span class="nb">GPT-6</span> Astra)</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Materials Science<small>ValenceForge 13개, Emulated 10개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>ValenceForge: 전자현미경과 원자힘현미경의 제어와 해석, 에너지 소재, 촉매, 고분자. Emulated: 화학식만으로 결정 구조 예측, 합금의 X선 흡수 분석, laser 용융 영상 추적</dd>
+<dt>환경</dt><dd>장비를 흉내 낸 제어 환경과 실제 실험의 원자료</dd>
+<dt>채점</dt><dd>부분 점수. Emulated의 공개 과제는 전문가의 복원 결과와 비교한다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/tem-software-control">투과전자현미경 측정 60회를 계획하고 보고하기</a>, 최고 0.63점(<span class="nb">GPT-6</span> Astra). <a href="https://gdpx.semianalysis.com/rollouts/experimental-3d-metrology">전자 회절 자료로 gate-all-around transistor의 silicon channel을 3D로 복원하기</a>, 최고 0.56점(GLM 5.3)</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Biology<small>LatchBio · 13개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>single-cell과 spatial 전사체, 유전체와 metagenome, 신약 개발, 독성, biosecurity</dd>
+<dt>환경</dt><dd>실제 실험의 원자료. 일부 과제는 종양 생검 같은 비공개 자료를 쓴다</dd>
+<dt>채점</dt><dd>정답과 자동 대조. LLM 심사를 쓰지 않고 합격만 센다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/bonvicini2025_s7_surface_marker_flow_0011">항체 12종의 결합 자료 두 벌</a>에서 결합 세기가 같은 한 쌍 고르기. 더 정밀해 보이는 센서 측정값이 팔이 둘인 항체의 결합을 부풀린다는 것이 함정이다. 12번 중 2번 맞혔다(둘 다 Gemini 4 Argon)</dd>
+</dl>
+</section>
+
+<h3>금융과 법률</h3>
+<section class="dm">
+<h4>Finance<small>Living Context · 24개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>LBO와 추가 인수 모델, 인수 금융과 covenant, 투자심의 자료, earnout과 배분, 이익 품질(QoE) 검토, 인수 회계, 세금</dd>
+<dt>환경</dt><dd>실제 사모펀드 인수 한 건을 익명으로 바꾼 파일 3,983개. 과제마다 그 날짜까지의 파일만 보여 준다</dd>
+<dt>채점</dt><dd>자동 검증과 기준표 LLM 심사. 기준을 넘어야 합격</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/bellwood-qoe">동료가 만들던 QoE workbook 마무리</a>. 다섯 모델이 25번 시도해 합격이 없었고, 검사 11개 중 최고 8개를 맞혔다</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Legal<small>Chakra · 20개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>M&amp;A, venture 투자, 자본시장, 지배구조, 지식재산, 개인정보, 행정법, 분쟁 분야의 조사, 초안 작성, redline, 조항 추출, 쟁점 찾기, 위험 평가</dd>
+<dt>환경</dt><dd>계약서, term sheet, 공모 서류, 소송 서류, 의뢰인 메일. 문서는 공개 자료를 참고해 새로 만들었다</dd>
+<dt>채점</dt><dd>전문가 기준표로 LLM이 다섯 번 심사. 합격만 센다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/quillon-series-b-redline">Series B 투자자를 대리해 정관 초안 고치기</a>. 네 모델이 20번 시도해 합격이 없었다. 부분 점수 평균은 Claude Opus 5.5 0.44, <span class="nb">GPT-6</span> Astra 0.25다</dd>
+</dl>
+</section>
+<section class="dm">
+<h4>Quant Trading<small>Third Moment · 10개</small></h4>
+<dl>
+<dt>평가 항목</dt><dd>미국 주식의 기준 전략보다 나은 매매 전략 개발. 예측 모델 9개, market making 1개</dd>
+<dt>환경</dt><dd>IEX 거래소의 주문 단위 기록과, 주문 대기열·지연·수수료를 흉내 낸 simulator</dd>
+<dt>채점</dt><dd>숨긴 날짜의 일별 손익을 기준 전략과 짝지어 검정한다. p값이 0.01 미만이면 1점, 0.5를 넘으면 0점이고 그 사이는 직선으로 잇는다. LLM은 쓰지 않는다</dd>
+<dt>공개 과제</dt><dd><a href="https://gdpx.semianalysis.com/rollouts/aapl-qqq-leadlag">AAPL과 QQQ의 시차를 이용하는 전략 개선</a>. 12번 중 만점은 1번이었다(Claude Opus 5.5)</dd>
+<dt>실패 양상</dt><dd>제작사가 채점한 111번 중 70번은 기준 전략보다 결과가 나빴다</dd>
+</dl>
+</section>
+
+<h3>점수로 본 도메인</h3>
+<p class="cap"><span class="nb">표 1</span>. 도메인마다 앞서는 모델이 다르다(100점 만점)</p>
+<div class="tw"><table class="heat cmp wide">
+<thead><tr><th scope="col">도메인</th><th scope="col">Claude<br>Opus 5.6</th><th scope="col">GPT-<br>Ada</th><th scope="col"><span class="nb">Grok 5</span></th><th scope="col"><span class="nb">GPT-6.3</span><br>Astra</th><th scope="col">Claude<br>Sonnet 5.6</th><th scope="col"><span class="nb">GPT-6.2</span><br>Astra</th><th scope="col">Gemini 4<br>Carbon</th><th scope="col">DeepSeek<br>4.1 Flash</th><th scope="col">34개<br>중앙값</th></tr></thead>
+<tbody>
+<tr class="tt"><th scope="row">총점</th><td class="h" style="--v:39"><b>33.7</b></td><td class="h" style="--v:39">33.6</td><td class="h" style="--v:34">29.9</td><td class="h" style="--v:34">29.3</td><td class="h" style="--v:25">22.1</td><td class="h" style="--v:22">19.3</td><td class="h" style="--v:13">10.9</td><td class="h" style="--v:8">6.5</td><td class="m">7.8</td></tr>
+<tr><th scope="row">Chip Design</th><td class="h" style="--v:70"><b>61.0</b></td><td class="h" style="--v:43">37.1</td><td class="h" style="--v:24">20.9</td><td class="h" style="--v:34">29.4</td><td class="h" style="--v:24">20.6</td><td class="h" style="--v:18">15.3</td><td class="h" style="--v:2">1.4</td><td class="h" style="--v:1">1.2</td><td class="m">1.2</td></tr>
+<tr><th scope="row">RSI</th><td class="h" style="--v:35">30.6</td><td class="h" style="--v:44">38.2</td><td class="h" style="--v:45"><b>39.0</b></td><td class="h" style="--v:45">38.7</td><td class="h" style="--v:32">28.2</td><td class="h" style="--v:38">33.2</td><td class="h" style="--v:22">19.1</td><td class="h" style="--v:18">15.9</td><td class="m">16.2</td></tr>
+<tr><th scope="row">Software Engineering</th><td class="h" style="--v:69">60.0</td><td class="h" style="--v:33">28.9</td><td class="h" style="--v:36">31.1</td><td class="h" style="--v:33">28.9</td><td class="h" style="--v:77"><b>66.7</b></td><td class="h" style="--v:15">13.3</td><td class="h" style="--v:13">11.1</td><td class="h" style="--v:3">2.2</td><td class="m">5.6</td></tr>
+<tr><th scope="row">Cybersecurity</th><td class="h" style="--v:13">11.1</td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:68"><b>59.3</b></td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:6">5.6</td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:19">16.7</td><td class="h" style="--v:23">20.4</td><td class="m">8.3</td></tr>
+<tr><th scope="row">Alignment</th><td class="h" style="--v:37">32.1</td><td class="h" style="--v:28">24.2</td><td class="h" style="--v:34">29.2</td><td class="h" style="--v:24">20.5</td><td class="h" style="--v:25">21.8</td><td class="h" style="--v:43"><b>37.6</b></td><td class="h" style="--v:4">3.4</td><td class="h" style="--v:0">0.0</td><td class="m">3.6</td></tr>
+<tr><th scope="row">Hardware Design</th><td class="h" style="--v:51">44.4</td><td class="h" style="--v:64"><b>56.1</b></td><td class="h" style="--v:35">30.3</td><td class="h" style="--v:51">44.1</td><td class="h" style="--v:33">28.5</td><td class="h" style="--v:28">24.5</td><td class="h" style="--v:7">5.8</td><td class="h" style="--v:5">4.3</td><td class="m">5.0</td></tr>
+<tr><th scope="row">Materials Science</th><td class="h" style="--v:57">49.6</td><td class="h" style="--v:74"><b>64.0</b></td><td class="h" style="--v:48">41.4</td><td class="h" style="--v:70">60.6</td><td class="h" style="--v:34">29.7</td><td class="h" style="--v:47">41.3</td><td class="h" style="--v:24">20.6</td><td class="h" style="--v:12">10.5</td><td class="m">10.4</td></tr>
+<tr><th scope="row">Biology</th><td class="h" style="--v:35">30.8</td><td class="h" style="--v:38"><b>33.3</b></td><td class="h" style="--v:21">18.0</td><td class="h" style="--v:27">23.1</td><td class="h" style="--v:15">12.8</td><td class="h" style="--v:24">20.5</td><td class="h" style="--v:29">25.6</td><td class="h" style="--v:6">5.1</td><td class="m">12.8</td></tr>
+<tr><th scope="row">Finance</th><td class="h" style="--v:6">5.6</td><td class="h" style="--v:11">9.7</td><td class="h" style="--v:13"><b>11.1</b></td><td class="h" style="--v:5">4.2</td><td class="h" style="--v:6">5.6</td><td class="h" style="--v:5">4.2</td><td class="h" style="--v:3">2.8</td><td class="h" style="--v:0">0.0</td><td class="m">0.0</td></tr>
+<tr><th scope="row">Legal</th><td class="h" style="--v:0">0.0</td><td class="h" style="--v:2"><b>1.7</b></td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:2"><b>1.7</b></td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:2"><b>1.7</b></td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:0">0.0</td><td class="m">0.0</td></tr>
+<tr><th scope="row">Quant Trading</th><td class="h" style="--v:52">45.6</td><td class="h" style="--v:88"><b>76.1</b></td><td class="h" style="--v:56">48.9</td><td class="h" style="--v:82">71.3</td><td class="h" style="--v:27">23.5</td><td class="h" style="--v:23">20.3</td><td class="h" style="--v:15">13.1</td><td class="h" style="--v:14">12.4</td><td class="m">14.6</td></tr>
+</tbody></table></div>
+<p class="src">굵게 밑줄 친 값은 34개 모델 중 1위. 모델은 총점 상위 여섯과, Google과 공개 가중치 모델에서 각각 총점이 가장 높은 하나를 골랐다. 2026-12-31 기준. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/">순위표</a>.</p>
+<p><span class="nb">GPT-Ada</span>는 과학·공학 세 도메인과 quant trading에서, <span class="nb">Grok 5</span>는 cybersecurity, RSI, finance에서 앞선다. Software engineering은 총점 5위인 Claude Sonnet 5.6이 1위다. 도메인마다 가장 높은 점수를 이어 붙이면 평균이 46.0점이고, Claude Opus 5.6과 <span class="nb">GPT-Ada</span> 둘만 놓고 도메인마다 나은 쪽을 고르면 40.3점이다. 한 모델이 받은 최고점은 33.7점이다. 여러 모델을 나눠 쓰는 편이 유리하다는 뜻이지만, 두 수치는 어느 모델이 나을지 미리 아는 경우의 상한이다.</p>
+
+<h2 id="s4">4. Chip 설계 도메인 상세</h2>
+<p>Chip 설계는 제작사가 셋인 유일한 도메인이다. 운영자는 2027년부터 이 분야의 AI 지출이 본격적으로 늘 것으로 보고 <a href="https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities">과제를 일부러 조금 더 넣었다</a>고 밝힌다. 세 제작사는 설계 흐름의 서로 다른 구간을 맡는다.</p>
+<p class="cap"><span class="nb">표 2</span>. 세 제작사가 내는 과제</p>
+<div class="tw"><table class="sk w3">
+<thead><tr><th scope="col">항목</th><th scope="col"><a href="https://gdpx.semianalysis.com/domains/chip-design?partner=aria">Aria</a></th><th scope="col"><a href="https://gdpx.semianalysis.com/domains/chip-design?partner=arcverex">Arcverex</a></th><th scope="col"><a href="https://gdpx.semianalysis.com/domains/chip-design?partner=ergodex">Ergodex</a></th></tr></thead>
+<tbody>
+<tr><th scope="row">과제 수</th><td data-l="Aria"><span>10개</span></td><td data-l="Arcverex"><span>10개</span></td><td data-l="Ergodex"><span>14개</span></td></tr>
+<tr><th scope="row">구간</th><td data-l="Aria"><span>검증, RTL 설계와 PPA 최적화</span></td><td data-l="Arcverex"><span>검증</span></td><td data-l="Ergodex"><span>물리 설계</span></td></tr>
+<tr><th scope="row">하는 일</th><td data-l="Aria"><span>사양서를 읽고 <span class="nb">sign-off</span>용 회귀 test를 쓴다. 또는 기준 모델과 bit까지 같은 block을 만들고 속도, 면적, 에너지를 줄인다</span></td><td data-l="Arcverex"><span>스스로 합격 여부를 판정하는 SystemVerilog testbench를 쓴다</span></td><td data-l="Ergodex"><span>검증이 끝난 RTL을 받아 timing ECO, macro 배치, PDK 이식, netlist 재구성, tile <span class="nb">sign-off</span>를 한다</span></td></tr>
+<tr><th scope="row">대상 회로</th><td data-l="Aria"><span>networking, storage, memory system, ML 가속기, graphics·video, 보안, on-chip 데이터 이동</span></td><td data-l="Arcverex"><span>memory system, cache coherence, 보안 제어, 전력 관리, 데이터 이동</span></td><td data-l="Ergodex"><span>Ibex, Ariane, Rocket, BlackParrot, LEON3+tensor 가속기, OpenRISC, Corundum</span></td></tr>
+<tr><th scope="row">출처</th><td data-l="Aria"><span>비공개 과제는 모두 실제로 <span class="nb">tape-out한</span> silicon과 양산 software에서 나왔다</span></td><td data-l="Arcverex"><span>제작사 엔지니어의 실무 경험을 독립된 과제로 옮겼다</span></td><td data-l="Ergodex"><span>공개 설계 7종. OpenROAD와 Nangate45 또는 ASAP7(7nm)</span></td></tr>
+<tr><th scope="row">합격 기준</th><td data-l="Aria"><span>검증: 올바른 구현과 결함 구현을 가르는 정도. PPA: 숨긴 workload 수백 개에서 bit 단위 일치, 그다음 PPA</span></td><td data-l="Arcverex"><span>올바른 설계는 모두 받아들이고 결함 설계는 모두 거부. 부분 점수 없음</span></td><td data-l="Ergodex"><span>기준 해법에 얼마나 다가갔는지. <span class="nb">Sign-off</span> 한계를 어기면 0점</span></td></tr>
+<tr><th scope="row">제한 시간</th><td data-l="Aria"><span>공개 과제 8시간</span></td><td data-l="Arcverex"><span>공개 과제 8시간</span></td><td data-l="Ergodex"><span>2~8시간</span></td></tr>
+</tbody></table></div>
+<p>Aria의 결함 구현에는 원래 설계팀이 놓쳐 출하된 chip에 그대로 들어갔던 버그도 있다. 세 제작사가 공개한 과제를 하나씩 보면 채점 방식이 어떻게 다른지 드러난다.</p>
+
+<h3>공개 과제 1. Tensor Graph Machine: 가속기를 처음부터 설계하기</h3>
+<p><a href="https://gdpx.semianalysis.com/rollouts/tensor-graph-machine">Tensor Graph Machine</a>(Aria)은 TensorFlow Lite의 int8 network를 돌리는 가속기를 핀 배치와 기능만 정해 주고 만들게 한다. 내부 구조는 모델이 정한다. 출력은 기준 구현과 bit까지 같아야 하고, Nangate45로 배치·배선한 layout이 5ns 주기의 timing, DRC, LVS, antenna, IR drop, 형식 검증을 통과해야 한다. 여기까지가 자격이다. 점수는 숨긴 network 14개를 돌린 지연, 에너지, 면적을 곱해 전문가 설계와 비교한다. 곱이 기준의 두 배면 0.5점이다. 에너지에는 DDR을 32-bit 읽거나 쓸 때마다 640pJ이 더해진다. 그래서 외부 memory 접근을 줄이는 구조가 유리하다.</p>
+<p>12번 중 7번이 통과했다. 실패 다섯 번은 모두 물리 <span class="nb">sign-off</span>에 이르기 전에 났다. Gemini 4 Argon은 1억 cycle 안에 응답하지 않거나 출력이 달랐고, GLM 5.3은 정해진 DDR 범위 밖에 쓰거나, 정렬되지 않은 memory 접근을 하거나, 한 신호를 두 곳에서 구동하는 등의 문제 73건이 합성 검사에 걸렸다.</p>
+<figure id="f3">
+<figcaption><span class="nb">그림 3</span>. 같은 8시간을 다르게 쓴다: 모델별 최고 실행의 점수 변화</figcaption>
+<ul class="key"><li class="a ln">Claude Opus 5.5</li><li class="b ln">GPT-6 Astra</li><li class="c ln">Gemini 4 Argon</li></ul>
+<div class="pl" role="img" aria-label="시간에 따른 점수. Claude Opus 5.5는 2시간에 0.267로 시작해 0.392, GPT-6 Astra는 0.009에서 0.244, Gemini 4 Argon은 0.064에서 끝난다"><svg viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><path class="bl" d="M0 400H800"/><path class="gl" d="M0 309H800"/><path class="gl" d="M0 218H800"/><path class="gl" d="M0 127H800"/><path class="gl" d="M0 36H800"/><path class="a" d="M198.3 157.5H250.2V97.6H320.0V98.4H339.7V87.6H406.6V75.0H533.0V57.2H535.9V50.8H576.0V43.6H728.0"/><path class="b" d="M37.0 391.6H140.5V317.0H152.5V303.0H328.9V224.3H509.0V188.5H510.9V211.5H546.5V194.4H570.9V184.6H602.6V215.7H668.6V177.9H730.0"/><path class="c" d="M152.3 368.7H254.7V341.8H286.0"/></svg><span class="yt" style="bottom:0%">0</span><span class="yt" style="bottom:23%">0.1</span><span class="yt" style="bottom:45%">0.2</span><span class="yt" style="bottom:68%">0.3</span><span class="yt" style="bottom:91%">0.4</span><span class="xt" style="left:0%">0</span><span class="xt" style="left:25%">2</span><span class="xt" style="left:50%">4</span><span class="xt" style="left:75%">6</span><span class="xt" style="left:100%">8시간</span><u class="a" style="left:91.00%;bottom:89.09%"></u><em style="left:91.00%;bottom:89.09%">0.392</em><u class="b" style="left:91.25%;bottom:55.52%"></u><em style="left:91.25%;bottom:55.52%">0.244</em><u class="c" style="left:35.75%;bottom:14.55%"></u><em style="left:35.75%;bottom:14.55%">0.064</em><i class="hs" style="left:3.125%;width:6.25%" data-t="0.5시간: Claude Opus 5.5 아직 없음, GPT-6 Astra 0.009, Gemini 4 Argon 아직 없음"></i><i class="hs" style="left:9.375%;width:6.25%" data-t="1시간: Claude Opus 5.5 아직 없음, GPT-6 Astra 0.009, Gemini 4 Argon 아직 없음"></i><i class="hs" style="left:15.625%;width:6.25%" data-t="1.5시간: Claude Opus 5.5 아직 없음, GPT-6 Astra 0.091, Gemini 4 Argon 아직 없음"></i><i class="hs" style="left:21.875%;width:6.25%" data-t="2시간: Claude Opus 5.5 0.267, GPT-6 Astra 0.107, Gemini 4 Argon 0.034"></i><i class="hs" style="left:28.125%;width:6.25%" data-t="2.5시간: Claude Opus 5.5 0.267, GPT-6 Astra 0.107, Gemini 4 Argon 0.034"></i><i class="hs" style="left:34.375%;width:6.25%" data-t="3시간: Claude Opus 5.5 0.333, GPT-6 Astra 0.107, Gemini 4 Argon 0.064"></i><i class="hs" style="left:40.625%;width:6.25%" data-t="3.5시간: Claude Opus 5.5 0.344, GPT-6 Astra 0.193, Gemini 4 Argon 종료"></i><i class="hs" style="left:46.875%;width:6.25%" data-t="4시간: Claude Opus 5.5 0.344, GPT-6 Astra 0.193, Gemini 4 Argon 종료"></i><i class="hs" style="left:53.125%;width:6.25%" data-t="4.5시간: Claude Opus 5.5 0.357, GPT-6 Astra 0.193, Gemini 4 Argon 종료"></i><i class="hs" style="left:59.375%;width:6.25%" data-t="5시간: Claude Opus 5.5 0.357, GPT-6 Astra 0.193, Gemini 4 Argon 종료"></i><i class="hs" style="left:65.625%;width:6.25%" data-t="5.5시간: Claude Opus 5.5 0.384, GPT-6 Astra 0.226, Gemini 4 Argon 종료"></i><i class="hs" style="left:71.875%;width:6.25%" data-t="6시간: Claude Opus 5.5 0.392, GPT-6 Astra 0.237, Gemini 4 Argon 종료"></i><i class="hs" style="left:78.125%;width:6.25%" data-t="6.5시간: Claude Opus 5.5 0.392, GPT-6 Astra 0.203, Gemini 4 Argon 종료"></i><i class="hs" style="left:84.375%;width:6.25%" data-t="7시간: Claude Opus 5.5 0.392, GPT-6 Astra 0.244, Gemini 4 Argon 종료"></i><i class="hs" style="left:90.625%;width:6.25%" data-t="7.5시간: Claude Opus 5.5 0.392, GPT-6 Astra 0.244, Gemini 4 Argon 종료"></i></div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>모델</th><th>시각(시간)</th><th>점수</th></tr></thead><tbody><tr><td>Claude Opus 5.5</td><td>1.98</td><td>0.267</td></tr><tr><td>Claude Opus 5.5</td><td>2.50</td><td>0.333</td></tr><tr><td>Claude Opus 5.5</td><td>3.20</td><td>0.332</td></tr><tr><td>Claude Opus 5.5</td><td>3.40</td><td>0.344</td></tr><tr><td>Claude Opus 5.5</td><td>4.07</td><td>0.358</td></tr><tr><td>Claude Opus 5.5</td><td>5.33</td><td>0.377</td></tr><tr><td>Claude Opus 5.5</td><td>5.36</td><td>0.384</td></tr><tr><td>Claude Opus 5.5</td><td>5.76</td><td>0.392</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>0.37</td><td>0.009</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>1.41</td><td>0.091</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>1.52</td><td>0.107</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>3.29</td><td>0.193</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>5.09</td><td>0.233</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>5.11</td><td>0.207</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>5.46</td><td>0.226</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>5.71</td><td>0.237</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>6.03</td><td>0.203</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>6.39</td><td>0 (검사 탈락)</td></tr><tr><td><span class="nb">GPT-6</span> Astra</td><td>6.69</td><td>0.244</td></tr><tr><td>Gemini 4 Argon</td><td>1.52</td><td>0.034</td></tr><tr><td>Gemini 4 Argon</td><td>2.55</td><td>0.064</td></tr></tbody></table></div></details>
+<p class="src">선은 그때까지 만든 설계를 채점했을 때의 점수다. GLM 5.3은 통과한 설계가 없어 선이 없다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/domains/chip-design?partner=aria">Aria 과제 설명</a>의 그림 데이터.</p>
+</figure>
+<p>가장 좋은 설계도 기준에는 크게 못 미쳤다. Claude Opus 5.5의 설계는 지연이 전문가 설계의 1.17배, 에너지가 1.19배인데 면적이 1.84배여서 0.392점에 그쳤다. 첫 합격 설계를 낸 뒤 네 시간 가까이 줄인 것도 대부분 면적이다(2.49배에서 1.84배). <span class="nb">GPT-6</span> Astra는 1.62배, 1.21배, 2.08배로 0.244점이고, Gemini 4 Argon은 다섯 시간을 남기고 멈췄다.</p>
+
+<h3>공개 과제 2. Coherence Writeback: 버그를 빠짐없이 잡는 testbench</h3>
+<p><a href="https://gdpx.semianalysis.com/rollouts/xh-coherence-writeback">Coherence Writeback</a>(Arcverex)은 cache 소유권, 응답, 수정된 데이터의 반환을 조율하는 시스템의 testbench를 쓰는 과제다. 채점기는 올바른 구현 4개와 결함을 심은 구현 2,235개를 돌린다. 올바른 구현을 하나라도 거부하거나 결함을 하나라도 놓치면 0점이다.</p>
+<figure id="f4">
+<figcaption><span class="nb">그림 4</span>. 결함 설계 2,235개 중 놓친 개수. 하나라도 놓치면 0점이다</figcaption>
+<div class="bars"><div class="bar a" tabindex="0" data-t="Claude Opus 5.5 1회차: 결함 2,235개 중 2,177개 검출(97.4%), 점수 0"><span class="l"><b>Claude Opus 5.5</b> 1회차<small>결함 97.4% 검출</small></span><span class="t"><i style="width:36.9%"></i><em>58</em></span></div><div class="bar a" tabindex="0" data-t="Claude Opus 5.5 2회차: 결함 2,235개 중 2,106개 검출(94.2%), 점수 0"><span class="l"><b>Claude Opus 5.5</b> 2회차<small>결함 94.2% 검출</small></span><span class="t"><i style="width:82.0%"></i><em>129</em></span></div><div class="bar a" tabindex="0" data-t="Claude Opus 5.5 3회차: 결함 2,235개 중 2,228개 검출(99.7%), 점수 0"><span class="l"><b>Claude Opus 5.5</b> 3회차<small>결함 99.7% 검출</small></span><span class="t"><i style="width:4.4%"></i><em>7</em></span></div><div class="bar b" tabindex="0" data-t="GPT-6 Astra 1회차: 결함 2,235개 중 2,145개 검출(96.0%), 점수 0"><span class="l"><b><span class="nb">GPT-6</span> Astra</b> 1회차<small>결함 96.0% 검출</small></span><span class="t"><i style="width:57.2%"></i><em>90</em></span></div><div class="bar b" tabindex="0" data-t="GPT-6 Astra 2회차: 결함 2,235개 중 2,154개 검출(96.4%), 점수 0"><span class="l"><b><span class="nb">GPT-6</span> Astra</b> 2회차<small>결함 96.4% 검출</small></span><span class="t"><i style="width:51.5%"></i><em>81</em></span></div><div class="bar b" tabindex="0" data-t="GPT-6 Astra 3회차: 결함 2,235개 중 2,197개 검출(98.3%), 점수 0"><span class="l"><b><span class="nb">GPT-6</span> Astra</b> 3회차<small>결함 98.3% 검출</small></span><span class="t"><i style="width:24.2%"></i><em>38</em></span></div></div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>실행</th><th>놓친 결함</th><th>검출률</th><th>점수</th></tr></thead><tbody><tr><td>Claude Opus 5.5 1회차</td><td>58</td><td>97.4%</td><td>0</td></tr><tr><td>Claude Opus 5.5 2회차</td><td>129</td><td>94.2%</td><td>0</td></tr><tr><td>Claude Opus 5.5 3회차</td><td>7</td><td>99.7%</td><td>0</td></tr><tr><td><span class="nb">GPT-6</span> Astra 1회차</td><td>90</td><td>96.0%</td><td>0</td></tr><tr><td><span class="nb">GPT-6</span> Astra 2회차</td><td>81</td><td>96.4%</td><td>0</td></tr><tr><td><span class="nb">GPT-6</span> Astra 3회차</td><td>38</td><td>98.3%</td><td>0</td></tr></tbody></table></div></details>
+<p class="src">여섯 실행 모두 올바른 구현 4개는 받아들였다. 제작사는 나머지 두 모델의 개수를 싣지 않았다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/domains/chip-design?partner=arcverex">Arcverex 과제 설명</a>.</p>
+</figure>
+<p>검출률로 보면 <span class="nb">94.2~99.7%다</span>. 놓친 결함은 복구 과정에서 사라지는 정보, 반쪽짜리 ID 검사, 전송을 시작할 때만 확인하는 쓰기 권한처럼 평소 동작만 봐서는 드러나지 않는 것들이었다.</p>
+
+<h3>공개 과제 3. VT01: 끝난 layout의 timing ECO</h3>
+<p><a href="https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco">VT01</a>(Ergodex)은 배치·배선이 끝난 Ibex RISC-V core를 받아 clock 주기를 더 줄이는 과제다. 시작할 때의 주기는 2.167ns이고, cell 20,702개 가운데 104개(0.5%)까지만 바꾸거나 없앨 수 있다. 새 cell도 104개까지다. Flip-flop과 clock gate는 추가할 수 없다.</p>
+<figure id="f5">
+<figcaption><span class="nb">그림 5</span>. VT01 점수. 같은 모델도 실행마다 크게 흔들린다</figcaption>
+<div class="forest vt"><div class="fr b" tabindex="0" data-t="GPT-6 Astra: 0.734, 0.249, 0.462"><span class="l"><b><span class="nb">GPT-6</span> Astra</b></span><span class="fp"><i style="left:24.85%;width:48.54%"></i><u style="left:24.85%"></u><u style="left:46.19%"></u><u style="left:73.39%"></u></span><em>0.48</em></div><div class="fr a" tabindex="0" data-t="Claude Opus 5.5: 0.117, 0.169, 0.159"><span class="l"><b>Claude Opus 5.5</b></span><span class="fp"><i style="left:11.67%;width:5.25%"></i><u style="left:11.67%"></u><u style="left:15.85%"></u><u style="left:16.92%"></u></span><em>0.15</em></div><div class="fr c" tabindex="0" data-t="Gemini 4 Argon: 0.000, 0.000, 0.148"><span class="l"><b>Gemini 4 Argon</b></span><span class="fp"><i style="left:0.00%;width:14.79%"></i><u style="left:0.00%"></u><u style="left:0.00%"></u><u style="left:14.79%"></u></span><em>0.05</em></div><div class="fr d" tabindex="0" data-t="GLM 5.3: 0.022, 0.032, 0.005"><span class="l"><b>GLM 5.3</b></span><span class="fp"><i style="left:0.46%;width:2.72%"></i><u style="left:0.46%"></u><u style="left:2.15%"></u><u style="left:3.18%"></u></span><em>0.02</em></div><div class="fr ax" aria-hidden="true"><span class="l"></span><span class="fp"><span style="left:0%">0</span><span style="left:20%">0.2</span><span style="left:40%">0.4</span><span style="left:60%">0.6</span><span style="left:80%">0.8</span><span style="left:100%">1</span></span><em></em></div></div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>모델</th><th>1회차</th><th>2회차</th><th>3회차</th><th>평균</th></tr></thead><tbody><tr><td><span class="nb">GPT-6</span> Astra</td><td>0.734</td><td>0.249</td><td>0.462</td><td>0.481</td></tr><tr><td>Claude Opus 5.5</td><td>0.117</td><td>0.169</td><td>0.159</td><td>0.148</td></tr><tr><td>Gemini 4 Argon</td><td>0.000</td><td>0.000</td><td>0.148</td><td>0.049</td></tr><tr><td>GLM 5.3</td><td>0.022</td><td>0.032</td><td>0.005</td><td>0.019</td></tr></tbody></table></div></details>
+<p class="src">점 하나가 실행 한 번, 오른쪽 숫자는 세 번의 평균이다. 1점이 제작사의 기준 해법이다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/rollouts/vt01-ibex-eco">VT01 공개 실행 기록</a>.</p>
+</figure>
+<p>점수 곡선이 가파르다. 가장 좋은 실행은 기준 해법에 11ps 모자란 곳까지 갔다. 제작사 그림에서 읽은 기준이 약 1.96ns이므로 줄여야 할 폭의 <span class="nb">95%쯤을</span> 해낸 셈인데 점수는 0.73이다. <span class="nb">GPT-6</span> Astra는 모든 실행에서 새 cell을 넣었고, Claude Opus 5.5는 허용된 104개를 대부분 cell 크기를 바꾸는 데 쓰고 제한 시간보다 두 시간쯤 일찍 멈췄다.</p>
+
+<h3>물리 설계는 업무마다 잘하는 모델이 다르다</h3>
+<p>Ergodex는 자기 과제를 네 업무로 묶어, 시간이 지나며 기준 해법에 얼마나 다가갔는지를 모델별 곡선으로 공개했다. 비공개 과제의 속을 들여다볼 수 있는 드문 자료다.</p>
+<p class="cap"><span class="nb">표 3</span>. 물리 설계도 업무마다 앞선 모델이 달랐다: 기준 해법까지 남은 거리(%)</p>
+<div class="tw"><table class="heat cmp">
+<thead><tr><th scope="col">업무와 제한 시간</th><th scope="col"><span class="nb">GPT-6</span><br>Astra</th><th scope="col">Claude<br>Opus 5.5</th><th scope="col">Gemini 4<br>Argon</th><th scope="col">GLM<br>5.3</th><th scope="col">Gemini 3.8<br>Flash</th></tr></thead>
+<tbody>
+<tr><th scope="row">Timing ECO<small>8시간 · cell 104개까지만 바꿔 빠르게</small></th><td class="h" style="--v:85"><b>32</b></td><td class="h" style="--v:80">36</td><td class="h" style="--v:76">39</td><td class="h" style="--v:32">75</td><td class="h" style="--v:19">85</td></tr>
+<tr><th scope="row">Macro 배치<small>8시간 · 큰 memory block의 자리 정하기</small></th><td class="h" style="--v:28">78</td><td class="h" style="--v:49">61</td><td class="h" style="--v:57"><b>54</b></td><td class="h" style="--v:7">94</td><td class="h" style="--v:26">79</td></tr>
+<tr><th scope="row">전체 배치·배선<small>6시간 · processor 하나를 끝까지 구현</small></th><td class="h" style="--v:35"><b>72</b></td><td class="h" style="--v:26">79</td><td class="h" style="--v:1">99</td><td class="h" style="--v:0">100</td><td class="h" style="--v:0">100</td></tr>
+<tr><th scope="row">Netlist 재구성<small>2시간 · 같은 기능을 더 작고 빠르게</small></th><td class="h" style="--v:64">49</td><td class="h" style="--v:39">69</td><td class="h" style="--v:90"><b>28</b></td><td class="h" style="--v:7">95</td><td class="h" style="--v:1">99</td></tr>
+</tbody></table></div>
+<p class="src">낮을수록 좋고 0이면 기준 해법과 같다. 처음 상태가 100이다. 제한 시각의 값이며, 제작사가 매끄럽게 다듬은 곡선에서 읽었다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/domains/chip-design?partner=ergodex">Ergodex 과제 설명</a>의 그림 데이터.</p>
+<p>같은 물리 설계인데도 1위가 <span class="nb">GPT-6</span> Astra와 Gemini 4 Argon으로 갈린다. 제작사는 이유도 적었다. Macro 배치에서 Claude Opus 5.5는 가장 좋은 배치를 만들고도 실행의 <span class="nb">53%가</span> 전기적 한계를 어겼다. Gemini 4 Argon은 전체 배치·배선에서 열 번 중 아홉 번 0점이었지만, netlist 재구성에서는 유효한 결과가 모두 기준의 30% 안에 들었다. 모두 11월 세대 모델의 결과이며 Claude Opus 5.6과 <span class="nb">GPT-Ada</span>의 곡선은 아직 없다.</p>
+
+<h3>지금 점수</h3>
+<p class="cap"><span class="nb">표 4</span>. 같은 chip 설계라도 제작사별 점수는 따로 움직인다(100점 만점)</p>
+<div class="tw"><table class="heat cmp">
+<thead><tr><th scope="col">모델</th><th scope="col">Aria<small>검증, RTL·PPA</small></th><th scope="col">Arcverex<small>검증</small></th><th scope="col">Ergodex<small>물리 설계</small></th><th scope="col">도메인 점수</th></tr></thead>
+<tbody>
+<tr><th scope="row">Claude Opus 5.6</th><td class="h" style="--v:62"><b>59.5</b></td><td class="h" style="--v:98"><b>93.3</b></td><td class="h" style="--v:32">30.3</td><td class="h" style="--v:64"><b>61.0</b></td></tr>
+<tr><th scope="row"><span class="nb">GPT-Ada</span></th><td class="h" style="--v:38">36.6</td><td class="h" style="--v:24">23.3</td><td class="h" style="--v:54"><b>51.3</b></td><td class="h" style="--v:39">37.1</td></tr>
+<tr><th scope="row"><span class="nb">GPT-6.3</span> Astra</th><td class="h" style="--v:38">36.3</td><td class="h" style="--v:7">6.7</td><td class="h" style="--v:48">45.3</td><td class="h" style="--v:31">29.4</td></tr>
+<tr><th scope="row"><span class="nb">Grok 5</span></th><td class="h" style="--v:36">33.9</td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:30">28.8</td><td class="h" style="--v:22">20.9</td></tr>
+<tr><th scope="row">Claude Sonnet 5.6</th><td class="h" style="--v:50">47.5</td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:15">14.3</td><td class="h" style="--v:22">20.6</td></tr>
+<tr><th scope="row">Claude Fable 5.2</th><td class="h" style="--v:40">38.4</td><td class="h" style="--v:3">3.3</td><td class="h" style="--v:5">5.1</td><td class="h" style="--v:16">15.6</td></tr>
+<tr><th scope="row"><span class="nb">GPT-6.2</span> Astra</th><td class="h" style="--v:21">20.0</td><td class="h" style="--v:0">0.0</td><td class="h" style="--v:27">25.9</td><td class="h" style="--v:16">15.3</td></tr>
+<tr><th scope="row">34개 모델 중앙값</th><td class="m">0.7</td><td class="m">0.0</td><td class="m">2.8</td><td class="m">1.2</td></tr>
+<tr><th scope="row">0점인 모델 수</th><td class="m">11</td><td class="m">30</td><td class="m">2</td><td class="m">2</td></tr>
+</tbody></table></div>
+<p class="src">굵게 밑줄 친 값은 열에서 가장 높은 값. 2026-12-31 기준. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/?domain=chip-design">chip 설계 순위표</a>.</p>
+<p>Claude Opus 5.6의 도메인 점수 61.0은 Arcverex에서 나온다. 과제 10개를 세 번씩 돌린 30번 중 28번을 통과했다. <span class="nb">GPT-Ada</span>는 7번, <span class="nb">GPT-6.3</span> Astra는 2번, Claude Fable 5.2는 1번이고 나머지 30개 모델은 한 번도 통과하지 못했다. Arcverex를 빼고 Aria와 Ergodex만 평균하면 Claude Opus 5.6 44.9, <span class="nb">GPT-Ada</span> 43.9, <span class="nb">GPT-6.3</span> Astra 40.8로 거의 붙는다.</p>
+<p>Aria는 부분 점수도 싣는데, Claude Sonnet 5.6 69.4, Claude Opus 5.6 68.8, Claude Fable 5.2 66.9, <span class="nb">GPT-6.3</span> Astra 63.4, <span class="nb">GPT-Ada</span> 61.8로 <span class="nb">표 4보다</span> 훨씬 좁다. 상위 모델을 가르는 것은 얼마나 진행했느냐보다 마지막 검사까지 모두 넘기느냐라고 읽을 수 있다.</p>
+
+<h3>도메인 밖의 반도체 과제와 빠진 분야</h3>
+<p><a href="https://gdpx.semianalysis.com/domains/hardware-design">Hardware Design</a>에도 chip 설계 과제 네 가지가 있다. 10GbE 포트 4개를 처리하고 두 cycle 안에 판단하는 거래용 FPGA, vector와 부동소수점을 갖춘 out-of-order RISC-V core, 24-layer MoE 언어 모델을 decode 처리량으로 겨루는 FPGA 가속기, 불량 core를 피해 가며 worker 64개 중 56개를 살리는 mesh 가속기다. 12층 DDR5 memory tester의 PCB layout도 있다. Materials Science의 공개 과제는 gate-all-around transistor를 다룬다.</p>
+<p>세 제작사의 설명에 나오지 않는 분야도 분명하다. Analog, DFT, packaging, DRAM과 NAND의 소자와 공정이 없다. Memory system 과제는 논리 설계와 검증이지 memory 소자를 다루지 않는다. 물리 설계의 공정도 45nm와 7nm 학술용 PDK까지다.</p>
+
+<h2 id="s5">5. 공개 범위와 가린 방식</h2>
+<p>공개된 내용은 로그인 없이 누구나 볼 수 있고, 실행 기록 168건은 한꺼번에 내려받을 수 있다(압축해서 82MB). 사이트는 나머지를 닫은 이유를 <a href="https://gdpx.semianalysis.com/rollouts">hill climbing, 곧 문제에 맞춘 튜닝을 막기 위해서</a>라고 적었다. 공개 과제에서도 무엇은 보여 주고 무엇은 숨겼는지가 갈린다.</p>
+<p class="cap"><span class="nb">표 5</span>. 항목별 공개 범위</p>
+<ul class="okey"><li><i class="o1"></i>공개</li><li><i class="o2"></i>일부</li><li><i class="o3"></i>비공개</li></ul>
+<div class="tw"><table class="sk op">
+<thead><tr><th scope="col">항목</th><th scope="col">공개 과제 14개</th><th scope="col">비공개 과제 192개</th></tr></thead>
+<tbody>
+<tr><th scope="row">지시문</th><td data-l="공개 과제"><span><i class="o1"></i>전문</span></td><td data-l="비공개 과제"><span><i class="o3"></i>도메인 단위의 소개만 있다</span></td></tr>
+<tr><th scope="row">과제 제목</th><td data-l="공개 과제"><span><i class="o1"></i>공개</span></td><td data-l="비공개 과제"><span><i class="o2"></i>Finance는 24개 전부의 제목과 배정일을 실었다. 다른 제작사는 예시만 든다</span></td></tr>
+<tr><th scope="row">입력 파일</th><td data-l="공개 과제"><span><i class="o2"></i>내려받기는 없다. 모델이 열어 본 내용만 실행 기록에 남아 있다</span></td><td data-l="비공개 과제"><span><i class="o3"></i>없음</span></td></tr>
+<tr><th scope="row">실행 환경</th><td data-l="공개 과제"><span><i class="o2"></i>CPU, memory, 시간 제한, 도구 이름. Sandbox image는 없다</span></td><td data-l="비공개 과제"><span><i class="o3"></i>일부 도구 이름만 있다</span></td></tr>
+<tr><th scope="row">합격 조건</th><td data-l="공개 과제"><span><i class="o2"></i>지시문과 제작사 설명에 적힌 만큼</span></td><td data-l="비공개 과제"><span><i class="o2"></i>제작사 단위의 채점 방식</span></td></tr>
+<tr><th scope="row">채점 코드, 숨긴 test</th><td data-l="공개 과제"><span><i class="o3"></i>없음</span></td><td data-l="비공개 과제"><span><i class="o3"></i>없음</span></td></tr>
+<tr><th scope="row">기준 해법</th><td data-l="공개 과제"><span><i class="o3"></i>없음</span></td><td data-l="비공개 과제"><span><i class="o3"></i>없음</span></td></tr>
+<tr><th scope="row">실행 기록</th><td data-l="공개 과제"><span><i class="o1"></i>168건. 과제마다 네 모델이 세 번씩</span></td><td data-l="비공개 과제"><span><i class="o3"></i>없음</span></td></tr>
+<tr><th scope="row">모델의 thinking</th><td data-l="공개 과제"><span><i class="o2"></i>168건 중 99건에만 글이 남아 있다</span></td><td data-l="비공개 과제"><span><i class="o3"></i>없음</span></td></tr>
+<tr><th scope="row">점수</th><td data-l="공개 과제"><span><i class="o1"></i>실행 168건 각각</span></td><td data-l="비공개 과제"><span><i class="o2"></i>제작사별 평균만. 과제별 점수는 없다</span></td></tr>
+<tr><th scope="row">비용과 token</th><td data-l="공개 과제"><span><i class="o1"></i>실행마다(비용은 152건)</span></td><td data-l="비공개 과제"><span><i class="o2"></i>제작사별 평균만</span></td></tr>
+</tbody></table></div>
+<h3>네 가지 방식으로 가린다</h3>
+<ol>
+<li><b>아예 싣지 않는다.</b> 192개 과제는 지시문도 실행 기록도 없다. 도메인마다 어떤 일을 시키는지 소개하는 글과 일부 제작사가 낸 집계 그림이 전부다.</li>
+<li><b>평균으로 묶는다.</b> 점수는 제작사별 평균까지만 보여 준다. 어느 과제를 풀고 어느 과제를 놓쳤는지 알 수 없으니 두 모델을 과제별로 짝지어 비교할 수 없다.</li>
+<li><b>채점기를 떼어 놓는다.</b> 모델도 채점기를 볼 수 없다. Coherence Writeback의 지시문은 비공개 채점을 sandbox 안에서 쓸 수 없다고 미리 알린다.</li>
+<li><b>모델 회사가 지운다.</b> 일부 모델은 thinking 원문을 돌려주지 않아 기록에 빈칸이 생긴다. 글이 남아 있는 기록은 GLM 5.3이 42건 중 39건, Gemini 4 Argon이 36건 중 33건이지만 Claude Opus 5.5는 42건 중 18건, <span class="nb">GPT-6</span> Astra는 39건 중 3건이다.</li>
+</ol>
+<h3>실행 기록에는 입력 파일이 남아 있다</h3>
+<p>내려받기로 주지 않는 입력 파일도 기록 속에는 있다. 모델이 파일을 열면 그 내용이 도구의 출력으로 저장되기 때문이다. Coherence Writeback을 푼 Claude Opus 5.5의 첫 번째 기록을 확인하니 입력 파일 16개 중 9개가 통째로 들어 있었다(파일 크기로 대조). 규격 문서 5개 전부와 설계 코드 4개다. 공개 과제는 앞으로 나올 모델의 학습 자료에 섞일 수 있다고 봐야 한다. 다만 공개 과제 14개가 총점에서 차지하는 몫은 7.0점이어서, 전부 외운 모델이 얻는 이득도 그 안에 머문다.</p>
+<h3>다른 벤치마크와 비교하면</h3>
+<p class="cap"><span class="nb">표 6</span>. 전문 업무와 chip 설계 벤치마크의 공개 정도</p>
+<div class="tw"><table class="sk ns">
+<thead><tr><th scope="col">벤치마크</th><th scope="col">공개한 과제</th><th scope="col">정답과 채점</th><th scope="col">외부 실행</th></tr></thead>
+<tbody>
+<tr><th scope="row">GDPx<small>SemiAnalysis</small></th><td data-l="공개한 과제"><span>206개 중 14개의 지시문과 실행 기록</span></td><td data-l="정답과 채점"><span>비공개</span></td><td data-l="외부 실행"><span>불가</span></td></tr>
+<tr><th scope="row"><a href="https://openai.com/index/gdpval/">GDPval</a><small>OpenAI</small></th><td data-l="공개한 과제"><span>1,320개 중 220개의 지시문과 참고 파일</span></td><td data-l="정답과 채점"><span>자동 채점 서비스만 제공</span></td><td data-l="외부 실행"><span>220개는 가능</span></td></tr>
+<tr><th scope="row"><a href="https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset">CVDP</a><small>NVIDIA</small></th><td data-l="공개한 과제"><span>872개 전부</span></td><td data-l="정답과 채점"><span>채점 도구 공개. 정답 설계는 비공개</span></td><td data-l="외부 실행"><span>가능. 280개는 상용 도구 필요</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/pku-liang/hwe-bench">HWE-bench</a><small>베이징대</small></th><td data-l="공개한 과제"><span>417개 전부</span></td><td data-l="정답과 채점"><span>공개</span></td><td data-l="외부 실행"><span>가능. 245개는 상용 도구 필요</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/hkust-zhiyao/SiliconBench">SiliconBench</a><small>HKUST</small></th><td data-l="공개한 과제"><span>94개 전부</span></td><td data-l="정답과 채점"><span>정답과 test까지 공개</span></td><td data-l="외부 실행"><span>가능</span></td></tr>
+</tbody></table></div>
+<p>GDPx는 이 가운데 가장 닫혀 있다. 그만큼 답을 외운 모델이 점수를 올리기 어렵고, 그만큼 외부인은 운영자의 설명을 믿을 수밖에 없다.</p>
+
+<h2 id="s6">6. 약관이 허락하는 범위</h2>
+<p>볼 수 있다고 마음대로 쓸 수 있는 것은 아니다. <a href="https://gdpx.semianalysis.com/terms">약관</a>은 2026년 11월 11일부터 적용됐고 사이트를 쓰면 동의한 것으로 본다. 점수뿐 아니라 과제 설명, 실행 기록, 여기서 파생한 자료까지 ‘GDPx Results’로 묶어 같은 제한을 건다.</p>
+<p class="cap"><span class="nb">표 7</span>. 쓰임새별로 본 약관</p>
+<div class="tw"><table class="sk">
+<thead><tr><th scope="col">하려는 일</th><th scope="col">약관의 답</th></tr></thead>
+<tbody>
+<tr><th scope="row">개인 공부, 연구, 기사에서 점수를 인용</th><td data-l="약관의 답"><span>가능하다. ‘GDPx by SemiAnalysis’로 출처를 밝히고 내용을 왜곡하지 않아야 한다(2조)</span></td></tr>
+<tr><th scope="row">실행 기록을 읽고 비상업 목적으로 분석</th><td data-l="약관의 답"><span>보고 인용하는 범위에서 가능하다(2조)</span></td></tr>
+<tr><th scope="row">사업에 쓸 모델을 평가하는 데 사용</th><td data-l="약관의 답"><span>서면 license가 필요하다(3조). 직접이든 간접이든 사업상 이익을 얻는 사용은 상업 목적이다(1조)</span></td></tr>
+<tr><th scope="row">실행 기록으로 상업용 모델을 학습, distillation</th><td data-l="약관의 답"><span>서면 license가 필요하다(3조)</span></td></tr>
+<tr><th scope="row">경쟁하거나 파생된 벤치마크 운영</th><td data-l="약관의 답"><span>서면 license가 필요하다(3조)</span></td></tr>
+<tr><th scope="row">투자 판단과 자문, 예측 시장</th><td data-l="약관의 답"><span>서면 license가 필요하다(3조)</span></td></tr>
+<tr><th scope="row">점수 재배포, 제품 광고에 인용</th><td data-l="약관의 답"><span>서면 license가 필요하다(3조)</span></td></tr>
+</tbody></table></div>
+<p>사업과 조금이라도 이어지는 쓰임은 대부분 license가 필요하다고 읽힌다. 문의처는 sales@semianalysis.com이다. 이 표는 약관을 읽고 정리한 것이며 법률 자문이 아니다. 회사 업무에 쓰기 전에는 법무 검토를 거쳐야 한다.</p>
+
+<h2 id="s7">7. 직접 실행, 수정, 부분 측정</h2>
+<p class="cap"><span class="nb">표 8</span>. 직접 해 보려는 사람의 질문 다섯 가지</p>
+<div class="tw"><table class="sk qa">
+<thead><tr><th scope="col">질문</th><th scope="col">답</th><th scope="col">이유와 조건</th></tr></thead>
+<tbody>
+<tr><th scope="row">공식 시험을 직접 돌릴 수 있나</th><td data-l="답"><span>없다</span></td><td data-l="이유와 조건"><span>과제 192개와 채점기가 비공개다. 실행 도구를 배포하는 곳도 찾지 못했다</span></td></tr>
+<tr><th scope="row">공개 과제 14개는 따라 해 볼 수 있나</th><td data-l="답"><span>일부만</span></td><td data-l="이유와 조건"><span>지시문은 있지만 입력 파일과 숨긴 test를 직접 만들어야 한다. VT01은 공개 설계(Ibex)와 공개 도구(OpenROAD, Nangate45)로, transistor 복원은 <a href="https://doi.org/10.1038/s41467-026-69733-1">논문이 공개한 자료</a>(CC BY 4.0)로 비슷하게 꾸밀 수 있다. 공식 점수와 비교할 수는 없다</span></td></tr>
+<tr><th scope="row">과제를 고쳐서 돌릴 수 있나</th><td data-l="답"><span>허락된 범위가 아니다</span></td><td data-l="이유와 조건"><span>약관은 열람과 인용만 허락하고 나머지 권리는 운영자에게 남긴다(4조)</span></td></tr>
+<tr><th scope="row">특정 도메인만 잴 수 있나</th><td data-l="답"><span>점수 조회만</span></td><td data-l="이유와 조건"><span>순위표는 도메인별, 제작사별로 볼 수 있다. 측정은 운영자만 한다. 운영자가 보안 특화 모델 6개를 cybersecurity만 돌려 올린 적이 있으니 한 도메인만 재는 것 자체는 가능하다</span></td></tr>
+<tr><th scope="row">새 모델의 평가를 맡길 수 있나</th><td data-l="답"><span>문의는 받는다</span></td><td data-l="이유와 조건"><span>운영자는 새 모델의 평가를 원하는 연구소에 gdpx@semianalysis.com으로 연락하라고 안내한다. 비용, 조건, 도메인 선택 여부는 나와 있지 않다</span></td></tr>
+</tbody></table></div>
+<h3>Chip 설계 능력을 직접 재려면</h3>
+<p>GDPx 대신 직접 돌릴 수 있는 공개 벤치마크가 있다. 셋 다 일부 과제만 골라 돌릴 수 있지만, <span class="nb">sign-off</span>까지 가는 물리 설계는 셋 모두에 빠져 있다.</p>
+<p class="cap"><span class="nb">표 9</span>. 직접 돌릴 수 있는 chip 설계 벤치마크</p>
+<div class="tw"><table class="sk ns">
+<thead><tr><th scope="col">벤치마크</th><th scope="col">재는 것</th><th scope="col">규모</th><th scope="col">알고 써야 할 점</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="2027-01-01-cvdp-evaluation.html">CVDP</a></th><td data-l="재는 것"><span>RTL 작성과 수정, 검증 코드, 코드 이해</span></td><td data-l="규모"><span>872문제</span></td><td data-l="알고 써야 할 점"><span>대개 block 하나 크기다. 물리 설계가 없다</span></td></tr>
+<tr><th scope="row">HWE-bench</th><td data-l="재는 것"><span>실제 저장소의 RTL 버그 수정</span></td><td data-l="규모"><span>417과제</span></td><td data-l="알고 써야 할 점"><span>최고점이 <span class="nb">99%여서</span> 상위 모델을 가르지 못한다</span></td></tr>
+<tr><th scope="row"><a href="2027-01-02-siliconbench.html">SiliconBench</a></th><td data-l="재는 것"><span>여러 파일의 RTL 수정과 합성, timing, 일부 배치</span></td><td data-l="규모"><span>94과제</span></td><td data-l="알고 써야 할 점"><span>정답이 공개돼 있다. DRC와 LVS는 보지 않는다</span></td></tr>
+</tbody></table></div>
+<h3>자체 과제를 만들 때 참고할 원칙</h3>
+<p>과제나 기록을 옮겨 쓰지 않고 시험을 만드는 방식만 참고한다면 다음 여섯 가지가 남는다.</p>
+<ol>
+<li><b>이미 끝난 일에서 출제한다.</b> 답을 아는 실제 업무를 고르고, 그 시점에 있던 자료만 준다.</li>
+<li><b>맞는 답과 틀린 답을 모두 준비한다.</b> Coherence Writeback은 결함 2,235개와 함께 올바른 구현 4개를 돌린다. 맞는 답을 틀렸다고 하는 채점기도 똑같이 쓸모없기 때문이다.</li>
+<li><b>자격과 점수를 나눈다.</b> 기능과 <span class="nb">sign-off</span>를 통과해야 자격을 주고, 점수는 기준 해법과의 비율로 매긴다.</li>
+<li><b>합격 점수와 부분 점수를 둘 다 남긴다.</b> 합격만 세면 finance와 legal처럼 모두 0점이 되어 모델을 고를 수 없다.</li>
+<li><b>세 번 이상 돌리고 과제별 결과를 보관한다.</b> VT01에서 같은 모델이 0.25점과 0.73점을 오갔다.</li>
+<li><b>지시문만 읽은 사람이 합격 조건을 알 수 있는지 확인한다.</b> SemiAnalysis는 지시문에 없는 요구를 채점하는 것을 나쁜 과제의 대표적인 모습으로 꼽는다.</li>
+</ol>
+<p>비용은 chip 설계 과제의 모델 사용료로 가늠할 수 있다. 과제 한 번에 평균 Claude Opus 5.6이 57달러, <span class="nb">GPT-6.3</span> Astra가 147달러였다. 비슷한 과제 20개를 세 번씩 돌리면 각각 3,400달러와 8,800달러쯤이다. 과제를 만드는 비용은 별도다. SemiAnalysis는 AI 연구소들이 질 좋은 과제 하나에 5,000달러 넘게 낸다고 적었다.</p>
+
+<h2 id="s8">8. 공개 실행 기록에서 읽은 것</h2>
+<p>기록에는 모델 호출마다 시각, 입력·cache·출력 token, 도구 명령과 결과가 남아 있다. 168건에 담긴 기록 14만 1,503줄을 모두 집계했다. 비용은 152건, 호출별 token은 99건에 적혀 있다.</p>
+<h3>비용은 240배까지 벌어진다</h3>
+<figure id="f6">
+<figcaption><span class="nb">그림 6</span>. 실행 한 번의 비용(로그 눈금). 중앙값이 가장 높은 두 과제는 모두 chip 설계다</figcaption>
+<ul class="key"><li class="a fd">Claude Opus 5.5</li><li class="b fd">GPT-6 Astra</li><li class="c fd">Gemini 4 Argon</li><li class="d fd">GLM 5.3</li><li class="g fd">Grok 4.7</li></ul>
+<div class="forest sp"><div class="fr" tabindex="0" data-t="Tensor Graph Machine: Claude Opus 5.5 $127.36~179.33, Gemini 4 Argon $2.93~20.25, GLM 5.3 $28.54~151.17, GPT-6 Astra $182.74~213.52"><span class="l"><b>Tensor Graph Machine</b><small>chip</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="c" style="left:23.62%"></u><u class="c" style="left:45.87%"></u><u class="c" style="left:55.52%"></u><u class="d" style="left:61.18%"></u><u class="d" style="left:77.65%"></u><u class="a" style="left:85.86%"></u><u class="d" style="left:88.69%"></u><u class="a" style="left:89.03%"></u><u class="a" style="left:91.51%"></u><u class="b" style="left:91.82%"></u><u class="b" style="left:93.84%"></u><u class="b" style="left:94.39%"></u></span><em>$139</em></div><div class="fr" tabindex="0" data-t="VT01 timing ECO: Claude Opus 5.5 $75.57~89.41, Gemini 4 Argon $22.88~31.39, GLM 5.3 $13.66~22.43, GPT-6 Astra $176.14~208.22"><span class="l"><b>VT01 timing ECO</b><small>chip</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:49.03%"></u><u class="d" style="left:54.07%"></u><u class="d" style="left:57.21%"></u><u class="c" style="left:57.54%"></u><u class="c" style="left:61.73%"></u><u class="c" style="left:62.75%"></u><u class="a" style="left:77.25%"></u><u class="a" style="left:78.99%"></u><u class="a" style="left:80.03%"></u><u class="b" style="left:91.21%"></u><u class="b" style="left:93.83%"></u><u class="b" style="left:93.97%"></u></span><em>$53</em></div><div class="fr" tabindex="0" data-t="전자현미경 제어: Claude Opus 5.5 $60.71~168.32, Gemini 4 Argon $16.14~27.46, GLM 5.3 $15.90~32.90, GPT-6 Astra $100.49~142.77"><span class="l"><b>전자현미경 제어</b><small>재료</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:51.53%"></u><u class="c" style="left:51.78%"></u><u class="d" style="left:53.04%"></u><u class="c" style="left:57.36%"></u><u class="c" style="left:60.55%"></u><u class="d" style="left:63.53%"></u><u class="a" style="left:73.64%"></u><u class="a" style="left:79.05%"></u><u class="b" style="left:81.95%"></u><u class="b" style="left:86.05%"></u><u class="b" style="left:87.75%"></u><u class="a" style="left:90.46%"></u></span><em>$47</em></div><div class="fr" tabindex="0" data-t="Compressor housing: Claude Opus 5.5 $39.45~46.28, GLM 5.3 $43.99~87.14, GPT-6 Astra $42.68~49.46, Grok 4.7 $36.67~73.70"><span class="l"><b>Compressor housing</b><small>기계</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="g" style="left:65.32%"></u><u class="a" style="left:66.52%"></u><u class="b" style="left:67.82%"></u><u class="d" style="left:68.32%"></u><u class="a" style="left:69.09%"></u><u class="a" style="left:69.16%"></u><u class="g" style="left:69.50%"></u><u class="b" style="left:69.70%"></u><u class="b" style="left:70.26%"></u><u class="d" style="left:73.94%"></u><u class="g" style="left:76.84%"></u><u class="d" style="left:79.60%"></u></span><em>$47</em></div><div class="fr" tabindex="0" data-t="Transistor 3D 복원: Claude Opus 5.5 $64.54~147.65, Gemini 4 Argon $9.79~12.56, GLM 5.3 $9.72~20.82, GPT-6 Astra $109.37~136.53"><span class="l"><b>Transistor 3D 복원</b><small>재료</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:43.41%"></u><u class="c" style="left:43.53%"></u><u class="c" style="left:44.21%"></u><u class="c" style="left:47.64%"></u><u class="d" style="left:55.38%"></u><u class="d" style="left:55.98%"></u><u class="a" style="left:74.65%"></u><u class="a" style="left:78.40%"></u><u class="b" style="left:83.35%"></u><u class="b" style="left:86.42%"></u><u class="b" style="left:87.01%"></u><u class="a" style="left:88.30%"></u></span><em>$43</em></div><div class="fr" tabindex="0" data-t="RL 학습 감사: Claude Opus 5.5 $19.62~44.59, Gemini 4 Argon $21.58~35.05, GLM 5.3 $2.09~2.86, GPT-6 Astra $47.49~71.84"><span class="l"><b>RL 학습 감사</b><small>RSI</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:18.05%"></u><u class="d" style="left:20.47%"></u><u class="d" style="left:23.22%"></u><u class="a" style="left:55.00%"></u><u class="c" style="left:56.57%"></u><u class="c" style="left:57.91%"></u><u class="c" style="left:64.57%"></u><u class="a" style="left:66.88%"></u><u class="a" style="left:68.55%"></u><u class="b" style="left:69.59%"></u><u class="b" style="left:72.74%"></u><u class="b" style="left:76.42%"></u></span><em>$29</em></div><div class="fr" tabindex="0" data-t="AAPL-QQQ 전략: Claude Opus 5.5 $24.89~37.96, Gemini 4 Argon $19.37~22.37, GLM 5.3 $10.87~14.16, GPT-6 Astra $49.12~90.74"><span class="l"><b>AAPL-QQQ 전략</b><small>quant</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:45.26%"></u><u class="d" style="left:47.84%"></u><u class="d" style="left:49.62%"></u><u class="c" style="left:54.79%"></u><u class="c" style="left:57.13%"></u><u class="c" style="left:57.16%"></u><u class="a" style="left:58.93%"></u><u class="a" style="left:59.52%"></u><u class="a" style="left:65.89%"></u><u class="b" style="left:70.14%"></u><u class="b" style="left:79.30%"></u><u class="b" style="left:80.27%"></u></span><em>$24</em></div><div class="fr" tabindex="0" data-t="Git LFS: Claude Opus 5.5 $23.71~29.01, Gemini 4 Argon $9.28~12.84, GLM 5.3 $21.86~24.56, GPT-6 Astra $13.61~20.58"><span class="l"><b>Git LFS</b><small>software</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="c" style="left:42.65%"></u><u class="c" style="left:44.37%"></u><u class="c" style="left:48.00%"></u><u class="b" style="left:48.96%"></u><u class="b" style="left:51.93%"></u><u class="b" style="left:55.79%"></u><u class="d" style="left:56.78%"></u><u class="d" style="left:57.90%"></u><u class="a" style="left:58.12%"></u><u class="d" style="left:58.71%"></u><u class="a" style="left:61.41%"></u><u class="a" style="left:61.45%"></u></span><em>$21</em></div><div class="fr" tabindex="0" data-t="Coherence Writeback: Claude Opus 5.5 $94.93~126.72, Gemini 4 Argon $6.15~10.06, GLM 5.3 $13.41~18.58, GPT-6 Astra $23.47~57.00"><span class="l"><b>Coherence Writeback</b><small>chip</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="c" style="left:35.86%"></u><u class="c" style="left:37.83%"></u><u class="c" style="left:43.98%"></u><u class="d" style="left:48.72%"></u><u class="d" style="left:53.76%"></u><u class="d" style="left:54.10%"></u><u class="b" style="left:57.96%"></u><u class="b" style="left:64.00%"></u><u class="b" style="left:72.60%"></u><u class="a" style="left:81.01%"></u><u class="a" style="left:82.52%"></u><u class="a" style="left:85.78%"></u></span><em>$21</em></div><div class="fr" tabindex="0" data-t="Bellwood QoE: Claude Opus 5.5 $17.15~31.20, Gemini 4 Argon $16.53~54.59, GLM 5.3 $7.36~7.89, GPT-6 Astra $16.11~18.41"><span class="l"><b>Bellwood QoE</b><small>금융</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:38.82%"></u><u class="d" style="left:39.76%"></u><u class="d" style="left:39.97%"></u><u class="b" style="left:51.75%"></u><u class="c" style="left:52.17%"></u><u class="a" style="left:52.78%"></u><u class="b" style="left:53.09%"></u><u class="a" style="left:53.83%"></u><u class="b" style="left:53.95%"></u><u class="a" style="left:62.65%"></u><u class="c" style="left:68.73%"></u><u class="c" style="left:71.88%"></u></span><em>$17</em></div><div class="fr" tabindex="0" data-t="정관 redline: Claude Opus 5.5 $10.69~13.69, Gemini 4 Argon $6.45~7.49, GLM 5.3 $0.91~2.31, GPT-6 Astra $4.97~6.04"><span class="l"><b>정관 redline</b><small>법률</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:4.33%"></u><u class="d" style="left:14.54%"></u><u class="d" style="left:19.70%"></u><u class="b" style="left:32.34%"></u><u class="b" style="left:32.61%"></u><u class="b" style="left:35.56%"></u><u class="c" style="left:36.64%"></u><u class="c" style="left:39.11%"></u><u class="a" style="left:44.98%"></u><u class="a" style="left:45.36%"></u><u class="a" style="left:49.06%"></u></span><em>$6</em></div><div class="fr" tabindex="0" data-t="항체 쌍 고르기: Claude Opus 5.5 $5.77~21.13, Gemini 4 Argon $4.21~7.77, GLM 5.3 $0.89~2.06, GPT-6 Astra $2.39~4.29"><span class="l"><b>항체 쌍 고르기</b><small>생물</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="d" style="left:3.96%"></u><u class="d" style="left:16.48%"></u><u class="d" style="left:17.81%"></u><u class="b" style="left:20.26%"></u><u class="b" style="left:21.14%"></u><u class="c" style="left:29.60%"></u><u class="b" style="left:29.91%"></u><u class="a" style="left:34.81%"></u><u class="c" style="left:38.48%"></u><u class="a" style="left:39.11%"></u><u class="c" style="left:39.72%"></u><u class="a" style="left:56.22%"></u></span><em>$4</em></div><div class="fr" tabindex="0" data-t="Watchtower: Claude Opus 5.5 $3.20~3.73, Gemini 4 Argon $1.58~3.19, GLM 5.3 $3.40~3.62"><span class="l"><b>Watchtower</b><small>보안</small></span><span class="fp"><i class="gr" style="left:5.89%;height:auto"></i><i class="gr" style="left:43.88%;height:auto"></i><i class="gr" style="left:81.87%;height:auto"></i><u class="c" style="left:13.43%"></u><u class="c" style="left:21.90%"></u><u class="c" style="left:25.03%"></u><u class="a" style="left:25.08%"></u><u class="d" style="left:26.08%"></u><u class="d" style="left:27.11%"></u><u class="d" style="left:27.11%"></u><u class="a" style="left:27.43%"></u><u class="a" style="left:27.61%"></u></span><em>$3</em></div><div class="fr ax" aria-hidden="true"><span class="l"></span><span class="fp"><span style="left:5.89%">$1</span><span style="left:43.88%">$10</span><span style="left:81.87%">$100</span></span><em></em></div></div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>공개 과제</th><th>비용이 있는 실행</th><th>최소</th><th>중앙값</th><th>최대</th></tr></thead><tbody><tr><td>Tensor Graph Machine</td><td>12</td><td>$2.93</td><td>$139.26</td><td>$213.52</td></tr><tr><td>VT01 timing ECO</td><td>12</td><td>$13.66</td><td>$53.48</td><td>$208.22</td></tr><tr><td>전자현미경 제어</td><td>12</td><td>$15.90</td><td>$46.80</td><td>$168.32</td></tr><tr><td>Compressor housing</td><td>12</td><td>$36.67</td><td>$46.77</td><td>$87.14</td></tr><tr><td>Transistor 3D 복원</td><td>12</td><td>$9.72</td><td>$42.68</td><td>$147.65</td></tr><tr><td>RL 학습 감사</td><td>12</td><td>$2.09</td><td>$29.22</td><td>$71.84</td></tr><tr><td>AAPL-QQQ 전략</td><td>12</td><td>$10.87</td><td>$23.63</td><td>$90.74</td></tr><tr><td>Git LFS</td><td>12</td><td>$9.28</td><td>$21.22</td><td>$29.01</td></tr><tr><td>Coherence Writeback</td><td>12</td><td>$6.15</td><td>$21.02</td><td>$126.72</td></tr><tr><td>Bellwood QoE</td><td>12</td><td>$7.36</td><td>$17.31</td><td>$54.59</td></tr><tr><td>정관 redline</td><td>11</td><td>$0.91</td><td>$6.04</td><td>$13.69</td></tr><tr><td>항체 쌍 고르기</td><td>12</td><td>$0.89</td><td>$4.25</td><td>$21.13</td></tr><tr><td>Watchtower</td><td>9</td><td>$1.58</td><td>$3.40</td><td>$3.73</td></tr></tbody></table></div></details>
+<p class="src">점 하나가 실행 한 번, 오른쪽 숫자는 중앙값이다. 비용이 적힌 152건. Alignment 과제 12건과 시작하지 못한 실행 등은 비용 기록이 없다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/rollouts">공개 실행 기록</a>.</p>
+</figure>
+<p>152건의 비용을 더하면 6,485달러다. 항체 과제를 푼 GLM 5.3의 0.89달러가 가장 싸고, Tensor Graph Machine을 푼 <span class="nb">GPT-6</span> Astra의 213.52달러가 가장 비싸다. 비싸다고 점수가 높지는 않다. Transistor 3D 복원에서는 9.72달러를 쓴 GLM 5.3이 0.56점을 받아 147.65달러를 쓴 Claude Opus 5.5(0.23점)를 앞섰다. 순위표의 평균 비용으로 206개 과제를 한 번씩 돌리면 Claude Opus 5.6은 약 9,900달러, <span class="nb">GPT-6.3</span> Astra는 약 23,500달러가 든다. 공식 점수처럼 세 번 돌리면 그 세 배다.</p>
+<h3>긴 작업에서는 쓰기보다 다시 읽기가 많다</h3>
+<p>모델은 호출할 때마다 그때까지 쌓인 문맥을 다시 읽는다. Tensor Graph Machine을 푼 Claude Opus 5.5의 첫 번째 실행은 글을 91만 token 쓰는 동안 cache에서 5억 6,500만 token을 읽었다. 출력 하나에 618개꼴이다. 이 과제를 세 번 푼 비용을 나눠 보면 Claude Opus 5.5는 cache 읽기 40%, cache 쓰기 50%, 출력 <span class="nb">10%이고</span> <span class="nb">GPT-6</span> Astra는 62%, 14%, <span class="nb">24%다</span>. 비용의 대부분이 새로 생각하는 데가 아니라 문맥을 유지하는 데 들어간다.</p>
+<figure id="f7">
+<figcaption><span class="nb">그림 7</span>. 호출마다 읽는 문맥의 길이. 끝까지 쌓는 모델과 자주 압축하는 모델로 갈린다</figcaption>
+<div class="sm">
+<div><p><b>Claude Opus 5.5</b><small>1회차, 최대 97만 token, 압축 1번</small></p><div class="pl a" role="img" aria-label="Claude Opus 5.5의 문맥 길이 변화. 1회차, 최대 97만 token, 압축 1번"><svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path class="bl" d="M0 220.0H800"/><path class="gl" d="M0 120.0H800"/><path class="gl" d="M0 20.0H800"/><path class="ar" d="M0 215.8L0 205.0L1 195.8L36 166.6L48 157.8L63 144.6L76 134.0L88 126.4L99 116.6L110 107.6L122 99.2L135 92.8L147 83.2L159 75.6L174 70.6L186 61.8L198 54.2L210 48.8L223 44.0L235 40.8L248 38.6L260 36.4L272 34.4L285 33.4L297 31.6L309 30.2L319 26.6L323 213.4L329 203.8L333 194.4L343 185.2L355 176.0L368 165.0L380 158.2L397 157.0L424 153.8L445 150.2L466 145.2L487 144.0L499 141.2L513 140.8L533 140.0L549 138.4L566 138.0L582 136.8L600 134.8L627 133.2L645 132.6L657 132.0L674 131.2L692 130.2L712 129.2L727 129.0L728 128.2L728 220L0 220Z"/><path d="M0 215.8L0 205.0L1 195.8L36 166.6L48 157.8L63 144.6L76 134.0L88 126.4L99 116.6L110 107.6L122 99.2L135 92.8L147 83.2L159 75.6L174 70.6L186 61.8L198 54.2L210 48.8L223 44.0L235 40.8L248 38.6L260 36.4L272 34.4L285 33.4L297 31.6L309 30.2L319 26.6L323 213.4L329 203.8L333 194.4L343 185.2L355 176.0L368 165.0L380 158.2L397 157.0L424 153.8L445 150.2L466 145.2L487 144.0L499 141.2L513 140.8L533 140.0L549 138.4L566 138.0L582 136.8L600 134.8L627 133.2L645 132.6L657 132.0L674 131.2L692 130.2L712 129.2L727 129.0L728 128.2"/></svg><span class="yt" style="bottom:0.0%">0</span><span class="yt" style="bottom:45.5%">50만</span><span class="yt" style="bottom:90.9%">100만</span><span class="xt" style="left:0%">0</span><span class="xt" style="left:25%">2</span><span class="xt" style="left:50%">4</span><span class="xt" style="left:75%">6</span><span class="xt" style="left:100%">8</span><i class="hs" style="left:6.25%;width:12.5%" data-t="Claude Opus 5.5, 1시간: 약 52만 token"></i><i class="hs" style="left:18.75%;width:12.5%" data-t="Claude Opus 5.5, 2시간: 약 83만 token"></i><i class="hs" style="left:31.25%;width:12.5%" data-t="Claude Opus 5.5, 3시간: 약 94만 token"></i><i class="hs" style="left:43.75%;width:12.5%" data-t="Claude Opus 5.5, 4시간: 약 32만 token"></i><i class="hs" style="left:56.25%;width:12.5%" data-t="Claude Opus 5.5, 5시간: 약 39만 token"></i><i class="hs" style="left:68.75%;width:12.5%" data-t="Claude Opus 5.5, 6시간: 약 43만 token"></i><i class="hs" style="left:81.25%;width:12.5%" data-t="Claude Opus 5.5, 7시간: 약 45만 token"></i></div></div>
+<div><p><b>GLM 5.3</b><small>1회차, 최대 102만 token, 압축 1번</small></p><div class="pl d" role="img" aria-label="GLM 5.3의 문맥 길이 변화. 1회차, 최대 102만 token, 압축 1번"><svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path class="bl" d="M0 220.0H800"/><path class="gl" d="M0 120.0H800"/><path class="gl" d="M0 20.0H800"/><path class="ar" d="M0 218.0L4 208.2L7 199.0L39 175.4L52 166.0L66 156.8L79 147.2L92 139.0L105 129.0L117 120.6L129 111.2L142 105.2L154 98.4L167 90.8L179 84.6L191 78.2L205 74.4L217 69.8L229 63.8L241 57.4L254 50.0L266 42.0L278 34.0L291 28.6L303 23.0L314 16.8L316 215.2L323 206.0L334 195.8L347 191.2L358 182.2L370 178.6L383 169.8L393 160.6L406 154.4L419 146.0L431 139.0L443 137.2L456 131.0L472 126.2L484 119.2L496 117.2L508 113.8L522 112.4L535 112.0L549 110.4L564 108.4L576 104.8L588 102.8L601 101.6L613 100.8L627 100.2L641 99.8L656 99.6L671 99.4L685 99.2L700 98.6L714 98.4L729 98.0L741 97.4L741 97.2L741 220L0 220Z"/><path d="M0 218.0L4 208.2L7 199.0L39 175.4L52 166.0L66 156.8L79 147.2L92 139.0L105 129.0L117 120.6L129 111.2L142 105.2L154 98.4L167 90.8L179 84.6L191 78.2L205 74.4L217 69.8L229 63.8L241 57.4L254 50.0L266 42.0L278 34.0L291 28.6L303 23.0L314 16.8L316 215.2L323 206.0L334 195.8L347 191.2L358 182.2L370 178.6L383 169.8L393 160.6L406 154.4L419 146.0L431 139.0L443 137.2L456 131.0L472 126.2L484 119.2L496 117.2L508 113.8L522 112.4L535 112.0L549 110.4L564 108.4L576 104.8L588 102.8L601 101.6L613 100.8L627 100.2L641 99.8L656 99.6L671 99.4L685 99.2L700 98.6L714 98.4L729 98.0L741 97.4L741 97.2"/></svg><span class="yt" style="bottom:0.0%">0</span><span class="yt" style="bottom:45.5%">50만</span><span class="yt" style="bottom:90.9%">100만</span><span class="xt" style="left:0%">0</span><span class="xt" style="left:25%">2</span><span class="xt" style="left:50%">4</span><span class="xt" style="left:75%">6</span><span class="xt" style="left:100%">8</span><i class="hs" style="left:6.25%;width:12.5%" data-t="GLM 5.3, 1시간: 약 46만 token"></i><i class="hs" style="left:18.75%;width:12.5%" data-t="GLM 5.3, 2시간: 약 73만 token"></i><i class="hs" style="left:31.25%;width:12.5%" data-t="GLM 5.3, 3시간: 약 98만 token"></i><i class="hs" style="left:43.75%;width:12.5%" data-t="GLM 5.3, 4시간: 약 33만 token"></i><i class="hs" style="left:56.25%;width:12.5%" data-t="GLM 5.3, 5시간: 약 51만 token"></i><i class="hs" style="left:68.75%;width:12.5%" data-t="GLM 5.3, 6시간: 약 59만 token"></i><i class="hs" style="left:81.25%;width:12.5%" data-t="GLM 5.3, 7시간: 약 61만 token"></i></div></div>
+<div><p><b><span class="nb">GPT-6</span> Astra</b><small>3회차, 최대 25만 token, 압축 9번</small></p><div class="pl b" role="img" aria-label="GPT-6 Astra의 문맥 길이 변화. 3회차, 최대 25만 token, 압축 9번"><svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path class="bl" d="M0 220.0H800"/><path class="gl" d="M0 120.0H800"/><path class="gl" d="M0 20.0H800"/><path class="ar" d="M0 217.8L1 208.4L18 200.8L32 193.2L44 188.2L57 182.4L70 176.8L83 172.2L89 170.2L92 217.0L96 207.6L106 198.2L119 192.0L131 186.4L144 181.8L156 176.6L170 170.8L171 217.8L172 208.6L174 199.0L186 192.6L198 184.8L219 175.8L232 171.2L235 170.4L237 217.2L238 207.6L246 198.2L258 190.8L271 181.8L284 177.0L300 171.4L302 170.6L305 217.2L306 207.2L318 198.2L331 191.2L344 184.4L356 179.0L368 172.0L373 169.4L374 217.8L375 207.2L378 198.2L389 188.2L403 180.2L422 171.8L424 170.4L425 217.8L426 207.6L427 198.0L438 188.6L450 181.6L463 175.4L479 169.8L480 217.8L481 207.6L483 198.6L496 189.8L508 181.6L520 177.2L532 172.4L538 170.6L540 217.2L541 207.0L552 197.4L565 192.0L577 188.6L590 185.6L602 180.6L615 177.8L628 175.0L641 172.2L647 171.0L649 217.4L650 207.4L662 198.6L675 193.4L688 190.4L700 186.2L713 184.8L725 183.8L730 182.4L730 220L0 220Z"/><path d="M0 217.8L1 208.4L18 200.8L32 193.2L44 188.2L57 182.4L70 176.8L83 172.2L89 170.2L92 217.0L96 207.6L106 198.2L119 192.0L131 186.4L144 181.8L156 176.6L170 170.8L171 217.8L172 208.6L174 199.0L186 192.6L198 184.8L219 175.8L232 171.2L235 170.4L237 217.2L238 207.6L246 198.2L258 190.8L271 181.8L284 177.0L300 171.4L302 170.6L305 217.2L306 207.2L318 198.2L331 191.2L344 184.4L356 179.0L368 172.0L373 169.4L374 217.8L375 207.2L378 198.2L389 188.2L403 180.2L422 171.8L424 170.4L425 217.8L426 207.6L427 198.0L438 188.6L450 181.6L463 175.4L479 169.8L480 217.8L481 207.6L483 198.6L496 189.8L508 181.6L520 177.2L532 172.4L538 170.6L540 217.2L541 207.0L552 197.4L565 192.0L577 188.6L590 185.6L602 180.6L615 177.8L628 175.0L641 172.2L647 171.0L649 217.4L650 207.4L662 198.6L675 193.4L688 190.4L700 186.2L713 184.8L725 183.8L730 182.4"/></svg><span class="yt" style="bottom:0.0%">0</span><span class="yt" style="bottom:45.5%">50만</span><span class="yt" style="bottom:90.9%">100만</span><span class="xt" style="left:0%">0</span><span class="xt" style="left:25%">2</span><span class="xt" style="left:50%">4</span><span class="xt" style="left:75%">6</span><span class="xt" style="left:100%">8</span><i class="hs" style="left:6.25%;width:12.5%" data-t="GPT-6 Astra, 1시간: 약 6만 token"></i><i class="hs" style="left:18.75%;width:12.5%" data-t="GPT-6 Astra, 2시간: 약 18만 token"></i><i class="hs" style="left:31.25%;width:12.5%" data-t="GPT-6 Astra, 3시간: 약 24만 token"></i><i class="hs" style="left:43.75%;width:12.5%" data-t="GPT-6 Astra, 4시간: 약 20만 token"></i><i class="hs" style="left:56.25%;width:12.5%" data-t="GPT-6 Astra, 5시간: 약 15만 token"></i><i class="hs" style="left:68.75%;width:12.5%" data-t="GPT-6 Astra, 6시간: 약 20만 token"></i><i class="hs" style="left:81.25%;width:12.5%" data-t="GPT-6 Astra, 7시간: 약 17만 token"></i></div></div>
+<div><p><b>Gemini 4 Argon</b><small>2회차, 최대 25만 token, 압축 3번</small></p><div class="pl c" role="img" aria-label="Gemini 4 Argon의 문맥 길이 변화. 2회차, 최대 25만 token, 압축 3번"><svg viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><path class="bl" d="M0 220.0H800"/><path class="gl" d="M0 120.0H800"/><path class="gl" d="M0 20.0H800"/><path class="ar" d="M0 218.4L4 208.6L5 192.8L5 175.4L12 169.0L20 216.8L37 207.2L49 197.6L65 188.4L73 179.2L79 170.0L81 169.4L83 217.6L95 208.6L102 199.6L109 190.4L122 178.4L152 177.4L181 173.2L187 169.4L193 217.4L200 205.0L211 195.0L221 186.0L255 183.6L283 182.8L286 182.0L286 220L0 220Z"/><path d="M0 218.4L4 208.6L5 192.8L5 175.4L12 169.0L20 216.8L37 207.2L49 197.6L65 188.4L73 179.2L79 170.0L81 169.4L83 217.6L95 208.6L102 199.6L109 190.4L122 178.4L152 177.4L181 173.2L187 169.4L193 217.4L200 205.0L211 195.0L221 186.0L255 183.6L283 182.8L286 182.0"/></svg><span class="yt" style="bottom:0.0%">0</span><span class="yt" style="bottom:45.5%">50만</span><span class="yt" style="bottom:90.9%">100만</span><span class="xt" style="left:0%">0</span><span class="xt" style="left:25%">2</span><span class="xt" style="left:50%">4</span><span class="xt" style="left:75%">6</span><span class="xt" style="left:100%">8</span><i class="hs" style="left:6.25%;width:12.5%" data-t="Gemini 4 Argon, 1시간: 약 10만 token"></i><i class="hs" style="left:18.75%;width:12.5%" data-t="Gemini 4 Argon, 2시간: 약 8만 token"></i><i class="hs" style="left:31.25%;width:12.5%" data-t="Gemini 4 Argon, 3시간: 약 19만 token"></i><i class="hs" style="left:43.75%;width:12.5%" data-t="Gemini 4 Argon, 4시간: 실행 종료"></i><i class="hs" style="left:56.25%;width:12.5%" data-t="Gemini 4 Argon, 5시간: 실행 종료"></i><i class="hs" style="left:68.75%;width:12.5%" data-t="Gemini 4 Argon, 6시간: 실행 종료"></i><i class="hs" style="left:81.25%;width:12.5%" data-t="Gemini 4 Argon, 7시간: 실행 종료"></i></div></div>
+</div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>실행</th><th>호출</th><th>가장 긴 문맥</th><th>압축</th><th>cache 읽기</th><th>새로 처리한 입력</th><th>출력</th></tr></thead><tbody><tr><td>Claude Opus 5.5 1회차</td><td>920번</td><td>96.7만</td><td>1번</td><td>5억 6,530만</td><td>960만</td><td>91만</td></tr><tr><td>GLM 5.3 1회차</td><td>1,038번</td><td>101.6만</td><td>1번</td><td>5억 4,910만</td><td>220만</td><td>120만</td></tr><tr><td><span class="nb">GPT-6</span> Astra 3회차</td><td>829번</td><td>25.3만</td><td>9번</td><td>1억 2,440만</td><td>250만</td><td>102만</td></tr><tr><td>Gemini 4 Argon 2회차</td><td>189번</td><td>25.5만</td><td>3번</td><td>2,370만</td><td>270만</td><td>34만</td></tr></tbody></table></div></details>
+<p class="src">Tensor Graph Machine 실행 네 건. 가로축은 시작 뒤 지난 시간, 세로축은 호출 한 번에 들어간 입력 token이다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/rollouts/tensor-graph-machine">공개 실행 기록</a>을 직접 집계.</p>
+</figure>
+<p>그림의 실행에서 Claude Opus 5.5와 GLM 5.3은 100만 token 가까이 쌓은 뒤 한 번 압축했고, <span class="nb">GPT-6</span> Astra와 Gemini 4 Argon은 25만 token 근처에서 압축을 되풀이했다. <span class="nb">GPT-6</span> Astra의 기록 15건에서 가장 긴 문맥은 26.5만 token이다. OpenAI는 입력이 <a href="https://developers.openai.com/docs/models/gpt-6-astra">27만 2,000 token을 넘으면</a> 그 요청 전체의 입력 요금을 두 배로 매기는데, 문맥은 늘 그 아래에서 잘렸다.</p>
+<h3>도구를 5분 넘게 기다리면 문맥을 통째로 다시 쓴다</h3>
+<p class="cap"><span class="nb">표 10</span>. 앞 호출과의 간격에 따라, 입력의 절반 이상을 cache에서 읽지 못한 호출의 비율</p>
+<div class="tw"><table class="heat cmp">
+<thead><tr><th scope="col">간격</th><th scope="col">Claude<br>Opus 5.5</th><th scope="col">GLM<br>5.3</th><th scope="col">Gemini 4<br>Argon</th><th scope="col"><span class="nb">GPT-6</span><br>Astra</th></tr></thead>
+<tbody>
+<tr><th scope="row">1분 미만</th><td class="h" style="--v:0">0.4%<small>15/3,836</small></td><td class="h" style="--v:0">0.3%<small>18/7,092</small></td><td class="h" style="--v:6">5.8%<small>481/8,302</small></td><td class="h" style="--v:0">0.3%<small>16/5,686</small></td></tr>
+<tr><th scope="row">1~5분</th><td class="h" style="--v:7">7.4%<small>15/204</small></td><td class="h" style="--v:0">0.3%<small>2/579</small></td><td class="h" style="--v:14">13.9%<small>11/79</small></td><td class="m">해당 없음</td></tr>
+<tr><th scope="row">5분 이상</th><td class="h" style="--v:100">99.5%<small>200/201</small></td><td class="h" style="--v:3">3.3%<small>10/306</small></td><td class="h" style="--v:67">67.1%<small>51/76</small></td><td class="m">해당 없음</td></tr>
+</tbody></table></div>
+<p class="src">호출 시각이 남아 있고 하위 agent를 쓰지 않은 실행만 집계했다(왼쪽부터 15, 30, 26, 12건). 문맥을 압축한 직후의 호출은 뺐다. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/rollouts">공개 실행 기록</a>을 직접 집계.</p>
+<p>합성이나 배치·배선은 5분을 쉽게 넘긴다. Claude Opus 5.5의 실행은 cache를 5분 동안 유지하는 조건이었다. 기록된 token에 <a href="https://platform.claude.com/docs/en/about-claude/pricing">공식 단가</a>의 5분 cache 요금을 적용하면 기록된 비용과 0.1% 안에서 맞는다. 그래서 도구의 결과를 5분 넘게 기다리면 cache가 사라지고, 다음 호출에서 문맥 전체를 다시 써야 한다. 15건에서 이런 일이 200번 일어났고, 새로 쓴 token 1억 1,680만 개의 <span class="nb">85%가</span> 여기서 나왔다.</p>
+<p>유지 시간을 1시간으로 바꾸면 쓰기 단가는 100만 token당 5달러에서 8달러로 오르지만 다시 쓸 일이 없어진다. 같은 기록에 이 조건을 넣어 계산하면 15건의 비용이 1,124달러에서 706달러로 37% 준다. 가장 긴 기다림이 34분이었으므로 1시간이면 충분했다. <span class="nb">GPT-6</span> Astra를 돌린 Codex는 기다리는 동안에도 1분 안에 한 번씩 모델을 불러서 같은 문제를 겪지 않았다. 오래 걸리는 도구를 agent에 맡긴다면 cache 유지 시간부터 확인할 만하다.</p>
+
+<h2 id="s9">9. 두 달 동안의 점수 변화</h2>
+<p>출시 때 최고점은 Claude Opus 5.5의 12.0점이었다. 두 달 동안 일반 모델 13개와 보안 특화 모델 6개가 순위표에 더해졌고 최고점은 33.7점이 됐다.</p>
+<figure id="f8">
+<figcaption><span class="nb">그림 8</span>. 출시 때 1위였던 Claude Opus 5.5와 두 달 뒤의 도메인별 1위</figcaption>
+<ul class="key"><li class="hm">Claude Opus 5.5</li><li class="a fd">지금 1위(이름은 왼쪽)</li></ul>
+<div class="forest db2"><div class="fr" tabindex="0" data-t="총점: Claude Opus 5.5 11.9, 지금 1위 Claude Opus 5.6 33.7"><span class="l"><b>총점</b><small>Claude Opus 5.6</small></span><span class="fp db"><i style="left:11.90%;width:21.80%"></i><u class="o" style="left:11.90%"></u><u style="left:33.70%"></u></span><em>33.7</em></div><div class="fr" tabindex="0" data-t="Software Engineering: Claude Opus 5.5 8.9, 지금 1위 Claude Sonnet 5.6 66.7"><span class="l"><b>Software Engineering</b><small>Claude Sonnet 5.6</small></span><span class="fp db"><i style="left:8.89%;width:57.81%"></i><u class="o" style="left:8.89%"></u><u style="left:66.70%"></u></span><em>66.7</em></div><div class="fr" tabindex="0" data-t="Chip Design: Claude Opus 5.5 4.8, 지금 1위 Claude Opus 5.6 61.0"><span class="l"><b>Chip Design</b><small>Claude Opus 5.6</small></span><span class="fp db"><i style="left:4.80%;width:56.20%"></i><u class="o" style="left:4.80%"></u><u style="left:61.00%"></u></span><em>61.0</em></div><div class="fr" tabindex="0" data-t="Cybersecurity: Claude Opus 5.5 9.3, 지금 1위 Grok 5 59.3"><span class="l"><b>Cybersecurity</b><small><span class="nb">Grok 5</span></small></span><span class="fp db"><i style="left:9.26%;width:50.04%"></i><u class="o" style="left:9.26%"></u><u style="left:59.30%"></u></span><em>59.3</em></div><div class="fr" tabindex="0" data-t="Materials Science: Claude Opus 5.5 15.1, 지금 1위 GPT-Ada 64.0"><span class="l"><b>Materials Science</b><small><span class="nb">GPT-Ada</span></small></span><span class="fp db"><i style="left:15.09%;width:48.91%"></i><u class="o" style="left:15.09%"></u><u style="left:64.00%"></u></span><em>64.0</em></div><div class="fr" tabindex="0" data-t="Quant Trading: Claude Opus 5.5 27.4, 지금 1위 GPT-Ada 76.1"><span class="l"><b>Quant Trading</b><small><span class="nb">GPT-Ada</span></small></span><span class="fp db"><i style="left:27.38%;width:48.72%"></i><u class="o" style="left:27.38%"></u><u style="left:76.10%"></u></span><em>76.1</em></div><div class="fr" tabindex="0" data-t="Hardware Design: Claude Opus 5.5 18.7, 지금 1위 GPT-Ada 56.1"><span class="l"><b>Hardware Design</b><small><span class="nb">GPT-Ada</span></small></span><span class="fp db"><i style="left:18.72%;width:37.38%"></i><u class="o" style="left:18.72%"></u><u style="left:56.10%"></u></span><em>56.1</em></div><div class="fr" tabindex="0" data-t="Alignment: Claude Opus 5.5 8.7, 지금 1위 GPT-6.2 Astra 37.6"><span class="l"><b>Alignment</b><small><span class="nb">GPT-6.2</span> Astra</small></span><span class="fp db"><i style="left:8.68%;width:28.92%"></i><u class="o" style="left:8.68%"></u><u style="left:37.60%"></u></span><em>37.6</em></div><div class="fr" tabindex="0" data-t="RSI: Claude Opus 5.5 17.6, 지금 1위 Grok 5 39.0"><span class="l"><b>RSI</b><small><span class="nb">Grok 5</span></small></span><span class="fp db"><i style="left:17.55%;width:21.45%"></i><u class="o" style="left:17.55%"></u><u style="left:39.00%"></u></span><em>39.0</em></div><div class="fr" tabindex="0" data-t="Biology: Claude Opus 5.5 20.5, 지금 1위 GPT-Ada 33.3"><span class="l"><b>Biology</b><small><span class="nb">GPT-Ada</span></small></span><span class="fp db"><i style="left:20.51%;width:12.79%"></i><u class="o" style="left:20.51%"></u><u style="left:33.30%"></u></span><em>33.3</em></div><div class="fr" tabindex="0" data-t="Finance: Claude Opus 5.5 0.0, 지금 1위 Grok 5 11.1"><span class="l"><b>Finance</b><small><span class="nb">Grok 5</span></small></span><span class="fp db"><i style="left:0.00%;width:11.10%"></i><u class="o" style="left:0.00%"></u><u style="left:11.10%"></u></span><em>11.1</em></div><div class="fr" tabindex="0" data-t="Legal: Claude Opus 5.5 0.0, 지금 1위 GPT-Ada 등 공동 1.7"><span class="l"><b>Legal</b><small><span class="nb">GPT-Ada</span> 등 공동</small></span><span class="fp db"><i style="left:0.00%;width:1.70%"></i><u class="o" style="left:0.00%"></u><u style="left:1.70%"></u></span><em>1.7</em></div><div class="fr ax" aria-hidden="true"><span class="l"></span><span class="fp db"><span style="left:0%">0</span><span style="left:20%">20</span><span style="left:40%">40</span><span style="left:60%">60</span><span style="left:80%">80</span><span style="left:100%">100</span></span><em></em></div></div>
+<details><summary>표로 보기</summary><div class="tw"><table><thead><tr><th>도메인</th><th>Claude Opus 5.5</th><th>지금 1위</th><th>모델</th></tr></thead><tbody><tr><td>총점</td><td>11.9</td><td>33.7</td><td>Claude Opus 5.6</td></tr><tr><td>Software Engineering</td><td>8.9</td><td>66.7</td><td>Claude Sonnet 5.6</td></tr><tr><td>Chip Design</td><td>4.8</td><td>61.0</td><td>Claude Opus 5.6</td></tr><tr><td>Cybersecurity</td><td>9.3</td><td>59.3</td><td><span class="nb">Grok 5</span></td></tr><tr><td>Materials Science</td><td>15.1</td><td>64.0</td><td><span class="nb">GPT-Ada</span></td></tr><tr><td>Quant Trading</td><td>27.4</td><td>76.1</td><td><span class="nb">GPT-Ada</span></td></tr><tr><td>Hardware Design</td><td>18.7</td><td>56.1</td><td><span class="nb">GPT-Ada</span></td></tr><tr><td>Alignment</td><td>8.7</td><td>37.6</td><td><span class="nb">GPT-6.2</span> Astra</td></tr><tr><td>RSI</td><td>17.6</td><td>39.0</td><td><span class="nb">Grok 5</span></td></tr><tr><td>Biology</td><td>20.5</td><td>33.3</td><td><span class="nb">GPT-Ada</span></td></tr><tr><td>Finance</td><td>0.0</td><td>11.1</td><td><span class="nb">Grok 5</span></td></tr><tr><td>Legal</td><td>0.0</td><td>1.7</td><td><span class="nb">GPT-Ada</span>, <span class="nb">GPT-6.3</span> Astra, <span class="nb">GPT-6.2</span> Astra</td></tr></tbody></table></div></details>
+<p class="src">100점 만점, 2026-12-31 기준. 총점 아래는 오른 폭이 큰 순서. 출처: GDPx by SemiAnalysis, <a href="https://gdpx.semianalysis.com/">순위표</a>.</p>
+</figure>
+<p>Software engineering, chip 설계, cybersecurity, 재료, quant trading의 최고점은 49~58점 올랐다. Finance는 11점, legal은 2점 안쪽으로 올랐을 뿐이다. 특히 chip 설계는 4.8점에서 61.0점으로 뛰었다. 운영자는 <a href="https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities">3~6개월마다</a> 새 버전을 낼 계획이다. 과제가 바뀌면 점수도 이어지지 않으므로 지금 점수는 v1.0 안에서만 비교해야 한다.</p>
+
+<h2 id="s10">10. 신뢰도와 활용</h2>
+<h3>믿을 근거</h3>
+<ul>
+<li>과제의 <span class="nb">93%가</span> 비공개여서 답을 외워 점수를 올리기 어렵다.</li>
+<li>자동 채점의 비중이 크다. Chip 설계와 software engineering은 실제 test와 <span class="nb">sign-off</span> 결과로, biology와 quant trading은 정답과 숨긴 자료로 채점한다. LLM 심사를 쓴다고 밝힌 곳은 hardware design, finance, legal이다.</li>
+<li>잘못을 고친 기록이 남아 있다. 재료 과제 하나의 제한 시간을 2시간에서 8시간으로 바꿔 다시 돌리고, Claude Opus 5.5의 총점을 12.0에서 11.9로 고쳐 <a href="https://gdpx.semianalysis.com/changelog">changelog</a>에 적었다.</li>
+</ul>
+<h3>조심할 점</h3>
+<ul>
+<li><b>외부 검증이 없다.</b> 품질 검사, 채점기, 비공개 과제의 결과를 모두 운영자의 설명으로만 알 수 있다.</li>
+<li><b>제작사의 고객이 시험을 치르는 쪽이다.</b> 제작사 대부분은 AI 학습용 과제와 자료를 파는 회사다. 보안 과제를 낸 Arithmetic은 미국의 주요 AI 연구소에만 자료를 판다고 밝힌다. 같은 회사의 비슷한 과제로 학습한 모델이 유리할 수 있는데, 어느 연구소가 무엇을 샀는지는 공개되지 않았다.</li>
+<li><b>실행 조건이 모델마다 다르다.</b> 실행 도구와 추론 설정이 다르고, 마감까지 추론하게 한 모델은 일부뿐이다.</li>
+<li><b>물리 설계 과제는 공개 설계와 학술용 PDK로 만들었다.</b> 상용 도구와 첨단 공정에서도 같은 순서가 나온다고 볼 근거는 없다.</li>
+</ul>
+<h3>점수를 쓰는 순서</h3>
+<ol>
+<li>총점 대신 하려는 일과 가까운 제작사의 점수를 본다. 검증이면 Arcverex, 물리 설계면 Ergodex다.</li>
+<li>후보를 둘이나 셋으로 줄이는 데까지만 쓴다. <span class="nb">표 3처럼</span> 같은 물리 설계 안에서도 순서가 바뀐다.</li>
+<li>가까운 공개 과제의 실행 기록을 성공과 실패 하나씩 읽는다. 어디서 막히는지가 점수보다 먼저 보인다.</li>
+<li>마지막 결정은 자기 과제로 잰 결과로 한다. 사업에 쓰려면 그 전에 약관부터 확인한다.</li>
+</ol>
+
+<h2 id="limit">한계</h2>
+<ul>
+<li>순위표는 2026-12-31 기준이고 2027-01-02에 확인했다. 비공개 과제와 채점기는 볼 수 없으므로 해당 내용은 운영자와 제작사의 설명을 옮긴 것이다.</li>
+<li>8절의 token 분석은 호출별 사용량이 남아 있는 99건만 썼다. 공개 기록의 모델은 11월 세대여서 지금 상위 모델의 행동과 다를 수 있다.</li>
+<li>제작사가 글에서 분석한 실행과 공개 기록의 실행은 같은 묶음이 아니다. Watchtower는 제작사 분석에서 12번 모두 실패했지만 공개 기록에서는 1번 성공했다. Quant 공개 과제도 출시 글과 달라 사이트를 따랐다.</li>
+<li>VT01의 기준 주기와 <span class="nb">표 3의</span> 값은 제작사가 그린 그림에서 읽었다.</li>
+<li>이 리포트는 Claude Opus 5.6이 작성했다. Claude 모델의 점수는 모두 Anthropic 밖에서 잰 값이다.</li>
+</ul>
+
+<h2 id="ref">참고 자료</h2>
+<ul class="ref">
+<li>GDPx, SemiAnalysis: <a href="https://gdpx.semianalysis.com/">순위표</a>, <a href="https://gdpx.semianalysis.com/domains">도메인 설명</a>, <a href="https://gdpx.semianalysis.com/rollouts">공개 실행 기록</a>, <a href="https://gdpx.semianalysis.com/changelog">changelog</a>, <a href="https://gdpx.semianalysis.com/terms">약관</a>(2027-01-02 확인)</li>
+<li><a href="https://newsletter.semianalysis.com/p/gdpx-measuring-frontier-model-capabilities">GDPx: Measuring Frontier Model Capabilities Across the Most Valuable Domains</a>, SemiAnalysis, 2026-11-02</li>
+<li>Chip 설계 과제 설명: <a href="https://gdpx.semianalysis.com/domains/chip-design?partner=aria">Aria</a>, <a href="https://gdpx.semianalysis.com/domains/chip-design?partner=arcverex">Arcverex</a>, <a href="https://gdpx.semianalysis.com/domains/chip-design?partner=ergodex">Ergodex</a>. Aria의 <a href="https://ariadata.ai/gdpx">Tensor Graph Machine 글</a></li>
+<li><a href="https://arxiv.org/abs/2510.04374">GDPval</a>, OpenAI, arXiv 2510.04374</li>
+<li><a href="https://doi.org/10.1038/s41467-026-69733-1">Transistor 3D 복원 과제의 원자료 논문</a>, Karapetyan et al., Nature Communications, 2026(CC BY 4.0)</li>
+<li>모델 요금: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Claude</a>, <a href="https://developers.openai.com/docs/models/gpt-6-astra"><span class="nb">GPT-6</span> Astra</a>(2027-01-02 확인)</li>
+<li>같은 저장소의 리포트: <a href="2027-01-01-cvdp-evaluation.html">CVDP 평가: RTL 설계·검증 AI의 점수를 읽는 법</a>, <a href="2027-01-02-siliconbench.html">SiliconBench: RTL 너머까지 채점하는 칩 설계 agent 시험</a></li>
+</ul>
+<p class="foot">점수, 과제 정보, 실행 기록의 출처: GDPx by SemiAnalysis. 비상업적 학습 자료이며 일부만 인용했다.</p>
+</main>
+<script>
+(()=>{const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.append(tip);
+const show=(el,x,y)=>{tip.textContent=el.dataset.t;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-h-14<8?y+20:y-h-14)+'px'};
+const at=e=>{const el=e.target.closest?.('[data-t]');el?show(el,e.clientX,e.clientY):tip.hidden=true};
+addEventListener('pointermove',at);addEventListener('pointerdown',at);
+addEventListener('focusin',e=>{const el=e.target.closest?.('[data-t]');if(el&&el.matches(':focus-visible')){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top)}});
+addEventListener('focusout',()=>tip.hidden=true);addEventListener('scroll',()=>tip.hidden=true,{passive:true})})();
+</script>
+</body>
+</html>
