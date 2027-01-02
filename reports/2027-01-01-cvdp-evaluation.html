@@ -121,7 +121,7 @@ details{margin-top:8px;font-size:14.5px}summary{cursor:pointer;color:var(--mut);
 <main>
 <p class="back"><a href="index.html">리포트 목록</a></p>
 <h1>CVDP 평가: <span class="ib">RTL <span class="nb">설계·검증</span> AI의 점수를 읽는 법</span></h1>
-<p class="date"><time datetime="2027-01-01">2027-01-01</time></p>
+<p class="date"><time datetime="2027-01-01">2027-01-01</time>, <time datetime="2027-01-02">2027-01-02</time> 수정</p>
 <p class="lead">CVDP(Comprehensive Verilog Design Problems)는 NVIDIA가 2025년 6월 공개한 RTL 설계·검증 벤치마크다. 반도체 업계 연합 <a href="https://si2.org/llm-benchmarking-coalition/">Si2</a>가 공개 리더보드의 바탕으로 삼으면서 이 분야의 기준 시험이 됐다. 이 리포트는 CVDP가 무엇을 어떻게 채점하는지, 점수가 어디까지 왔는지, 그 점수를 어떤 결정에 써도 되는지를 정리한다.</p>
 
 <h2 id="sum">핵심 결론</h2>
@@ -183,6 +183,7 @@ details{margin-top:8px;font-size:14.5px}summary{cursor:pointer;color:var(--mut);
 <tfoot><tr><th scope="row">합계 872</th><td></td><td class="n">592</td><td class="n">280</td></tr></tfoot>
 </table></div>
 <p>눈여겨볼 곳은 오른쪽 열이다. 코드 생성 749문제 중 280문제(37%)는 Cadence Xcelium이 있어야 채점되고, 검증 코드 작성 271문제는 전부 여기에 속한다. 라이선스가 없는 연구팀의 CVDP 점수에는 검증 능력이 빠져 있다.</p>
+<p><b>물리 설계는 CVDP의 평가 범위가 아니다.</b> floorplan, 배치·배선, DRC·LVS, GDS 생성을 요구하는 카테고리가 없고, <a href="https://github.com/NVlabs/cvdp_benchmark/blob/main/docker/Dockerfile.sim">공식 채점 이미지</a>에도 배치·배선 도구가 들어 있지 않다. RTL 이후 단계에 가장 가까운 cid007도 lint나 합성 결과를 보고 RTL을 고치는 데서 끝난다.</p>
 
 <h2 id="s2">2. 한 문제가 채점되는 과정</h2>
 <figure id="f3">
@@ -353,7 +354,7 @@ DOCKER_TIMEOUT_AGENT=1800 python run_samples.py -l -g AGENT_IMAGE -n 3 -k 1 \
 <tr><th scope="row">testbench가 있는 블록의 자동 수정</th><td data-l="볼 점수">채점기 반복 방식의 합격률과 반복 횟수</td><td data-l="보지 말 것">pass@1</td></tr>
 <tr><th scope="row">signoff 단계 축소</th><td data-l="볼 점수">없음</td><td data-l="보지 말 것">모든 CVDP 점수</td></tr>
 </tbody></table></div>
-<p>CVDP가 재지 못하는 영역은 다른 벤치마크로 채운다. UVM 검증은 <a href="https://arxiv.org/abs/2611.25066">DVBench</a>(95과제, 최고 50.5%), RTL에서 layout까지의 흐름은 <a href="https://arxiv.org/abs/2612.20526">SiliconBench</a>(94과제, 최고 84.0%), 아날로그를 포함한 설계 전반은 <a href="https://arxiv.org/abs/2612.44003">AgentEDA-Bench</a>(140과제, 최고 83.6%)가 잰다. 남은 여지가 가장 큰 쪽은 역시 검증이다.</p>
+<p>CVDP가 재지 못하는 영역은 다른 벤치마크로 채운다. UVM 검증은 <a href="https://arxiv.org/abs/2611.25066">DVBench</a>(95과제, 최고 50.5%), RTL 수정부터 합성·타이밍까지는 <a href="https://arxiv.org/abs/2612.20526">SiliconBench</a>(94과제, <a href="https://siliconbench.github.io/leaderboard/">최고 87.2%</a>), 아날로그를 포함한 설계 전반은 <a href="https://arxiv.org/abs/2612.44003">AgentEDA-Bench</a>(140과제, 최고 83.6%)가 잰다. SiliconBench에서 clock tree와 global routing까지 실행하는 과제는 <a href="https://github.com/hkust-zhiyao/SiliconBench">8개뿐</a>이고, DRC·LVS·GDS는 검사하지 않는다. 남은 여지가 가장 큰 쪽은 역시 검증이다.</p>
 <h3>사내 평가 세트 만들기</h3>
 <p>HBM base die나 SSD controller처럼 회사마다 규칙이 다른 블록은 공개 벤치마크로 대신할 수 없다. CVDP의 실행기는 Apache 2.0이라 문제 형식과 채점 구조를 그대로 쓸 수 있다. 이미 tape-out한 블록의 버그 수정 이력을 heavy 형식으로 옮기는 것이 가장 빠르다. 단, 7~8절의 실패를 막으려면 채점기가 다음 조건부터 통과해야 한다.</p>
 <ol>
@@ -376,6 +377,7 @@ DOCKER_TIMEOUT_AGENT=1800 python run_samples.py -l -g AGENT_IMAGE -n 3 -k 1 \
 <li>2027년 1월 1일까지 Claude Opus 5.6, GPT-6.3 Astra, GPT-Ada의 CVDP 점수는 찾지 못했다. 여기서 말한 최고점은 그 이전 모델 기준이다.</li>
 <li>출처마다 모델 설정과 반복 횟수가 달라 모델 순위표로 쓸 수 없다. 가중평균, 신뢰구간, 최소 차이는 공개된 값으로 직접 계산했다.</li>
 <li>직접 채점은 예제 두 건을 Docker 없이 같은 도구 버전으로 실행한 결과다.</li>
+<li>2027-01-02 수정: 1절에 물리 설계는 범위 밖이라는 설명을 넣고, 10절의 SiliconBench 설명을 바로잡았다.</li>
 <li>이 리포트는 Claude Opus 5.6이 작성했다. Claude의 점수는 모두 Anthropic 밖에서 잰 값이고, ACE-RTL, HORIZON, Nemotron 3 Ultra의 점수는 벤치마크를 만든 NVIDIA가 자기 기술을 잰 값이다.</li>
 </ul>
 
