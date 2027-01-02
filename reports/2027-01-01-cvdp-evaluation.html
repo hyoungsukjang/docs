@@ -354,7 +354,7 @@ DOCKER_TIMEOUT_AGENT=1800 python run_samples.py -l -g AGENT_IMAGE -n 3 -k 1 \
 <tr><th scope="row">testbench가 있는 블록의 자동 수정</th><td data-l="볼 점수">채점기 반복 방식의 합격률과 반복 횟수</td><td data-l="보지 말 것">pass@1</td></tr>
 <tr><th scope="row">signoff 단계 축소</th><td data-l="볼 점수">없음</td><td data-l="보지 말 것">모든 CVDP 점수</td></tr>
 </tbody></table></div>
-<p>CVDP가 재지 못하는 영역은 다른 벤치마크로 채운다. UVM 검증은 <a href="https://arxiv.org/abs/2611.25066">DVBench</a>(95과제, 최고 50.5%), RTL 수정부터 합성·타이밍까지는 <a href="https://arxiv.org/abs/2612.20526">SiliconBench</a>(94과제, <a href="https://siliconbench.github.io/leaderboard/">최고 87.2%</a>), 아날로그를 포함한 설계 전반은 <a href="https://arxiv.org/abs/2612.44003">AgentEDA-Bench</a>(140과제, 최고 83.6%)가 잰다. SiliconBench에서 clock tree와 global routing까지 실행하는 과제는 <a href="https://github.com/hkust-zhiyao/SiliconBench">8개뿐</a>이고, DRC·LVS·GDS는 검사하지 않는다. 남은 여지가 가장 큰 쪽은 역시 검증이다.</p>
+<p>CVDP가 재지 못하는 영역은 다른 벤치마크로 채운다. UVM 검증은 <a href="https://arxiv.org/abs/2611.25066">DVBench</a>(95과제, 최고 50.5%), RTL 수정부터 합성·타이밍까지는 <a href="2027-01-02-siliconbench.html">SiliconBench</a>(94과제, <a href="https://siliconbench.github.io/leaderboard/">최고 87.2%</a>), 아날로그를 포함한 설계 전반은 <a href="https://arxiv.org/abs/2612.44003">AgentEDA-Bench</a>(140과제, 최고 83.6%)가 잰다. SiliconBench에서 clock tree와 global routing까지 실행하는 과제는 <a href="https://github.com/hkust-zhiyao/SiliconBench">8개뿐</a>이고, DRC·LVS·GDS는 검사하지 않는다. 남은 여지가 가장 큰 쪽은 역시 검증이다.</p>
 <h3>사내 평가 세트 만들기</h3>
 <p>HBM base die나 SSD controller처럼 회사마다 규칙이 다른 블록은 공개 벤치마크로 대신할 수 없다. CVDP의 실행기는 Apache 2.0이라 문제 형식과 채점 구조를 그대로 쓸 수 있다. 이미 tape-out한 블록의 버그 수정 이력을 heavy 형식으로 옮기는 것이 가장 빠르다. 단, 7~8절의 실패를 막으려면 채점기가 다음 조건부터 통과해야 한다.</p>
 <ol>
